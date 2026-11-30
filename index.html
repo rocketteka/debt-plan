@@ -1082,6 +1082,11 @@ body.modern-ui .early-btn{background:rgba(255,255,255,0.4);border-color:rgba(255
 .ftime .fchip::after{content:" →";opacity:0;transition:opacity .15s}
 .ftime .fchip:hover::after,.ftime .fchip:focus-visible::after{opacity:1}
 .drow.flash{animation:flash 2.4s ease-out}
+.hbar.clickable{cursor:pointer;border-radius:8px;padding:4px 6px;margin:0 -6px;transition:background .15s ease}
+.hbar.clickable:hover,.hbar.clickable:focus-visible{background:var(--sunk);outline:none}
+.hbar.clickable:hover .nm{color:var(--accent);text-decoration:underline}
+.debt-link{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-decoration-style:dashed;text-underline-offset:3px;transition:color .15s ease}
+.debt-link:hover{color:var(--accent);text-decoration-style:solid}
 @keyframes flash{0%,30%{background:var(--accent-soft);box-shadow:0 0 0 2px var(--accent)}100%{background:transparent;box-shadow:0 0 0 0 transparent}}
 .ftime .fd span{display:inline-block;margin:0 6px 4px 0;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700}
 .ftime .fr{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -2235,8 +2240,8 @@ function renderAdvice(res){
     ?`По нему есть просрочка, а пени обычно стоят дороже любой ставки. Пока она не закрыта, долг растёт быстрее всех остальных.`
     :`Это самый дорогой из ваших долгов: <b>${pct(best.rate)}% годовых</b>${second?`, против ${pct(second.rate)}% у следующего`:''}. Каждый тенге, внесённый сюда досрочно, перестаёт приносить банку проценты по самой высокой ставке.`;
   $('verdict').innerHTML=`<div class="verdict"><span class="eyebrow">Рекомендация на ${fdate(todayISO())}</span>
-    <h3>Свободные деньги направляйте в «${nm(best)}»</h3>
-    <p>${why}${best.save!=null&&L>0?` ${fmt(L)} досрочно сэкономят здесь <b>≈${fmt(best.save)}</b> процентов${best.cut?` и закроют долг на <b>${dur(best.cut)}</b> раньше`:''}${second&&second.save!=null?`, а в «${nm(second)}» та же сумма сэкономит только ≈${fmt(second.save)}`:''}.`:''}</p>
+    <h3>Свободные деньги направляйте в «<button type="button" class="debt-link" data-goto="${best.d.id}" title="Перейти к долгу">${nm(best)}</button>»</h3>
+    <p>${why}${best.save!=null&&L>0?` ${fmt(L)} досрочно сэкономят здесь <b>≈${fmt(best.save)}</b> процентов${best.cut?` и закроют долг на <b>${dur(best.cut)}</b> раньше`:''}${second&&second.save!=null?`, а в «<button type="button" class="debt-link" data-goto="${second.d.id}" title="Перейти к долгу">${nm(second)}</button>» та же сумма сэкономит только ≈${fmt(second.save)}`:''}.`:''}</p>
     <div class="vfacts">
       <div><small>Этот долг стоит вам</small><b>${fmt(best.day)} в день</b><small>≈${fmt(best.day*30)} в месяц только процентами</small></div>
       <div><small>Досрочный платёж сюда — это как вклад</small><b>под ${pct(best.rate)}% годовых</b><small>гарантированно и без риска</small></div>
@@ -2244,11 +2249,15 @@ function renderAdvice(res){
     </div></div>`;
 
   const maxDay=Math.max(...rows.map(r=>r.day))||1;
-  $('costBars').innerHTML=[...rows].sort((a,b)=>b.day-a.day).map(r=>`<div class="hbar${r===best?' t':''}"><span class="nm" title="${nm(r)}">${nm(r)}</span><span class="tr"><i style="width:${Math.max(2,100*r.day/maxDay)}%"></i></span><span class="v">${fmt(r.day)}</span></div>`).join('')
+  $('costBars').innerHTML=[...rows].sort((a,b)=>b.day-a.day).map(r=>`<div class="hbar clickable${r===best?' t':''}" data-goto="${r.d.id}" role="button" tabindex="0" title="Перейти к долгу: ${nm(r)}"><span class="nm">${nm(r)}</span><span class="tr"><i style="width:${Math.max(2,100*r.day/maxDay)}%"></i></span><span class="v">${fmt(r.day)}</span></div>`).join('')
     +`<div class="hbar"><span class="nm"><b>Все долги</b></span><span></span><span class="v">${fmt(totalDay)} / день</span></div>`;
   $('saveTitle').textContent=`Что сэкономят ${fmt(L)}, внесённые досрочно`;
   const maxSave=Math.max(...rows.map(r=>r.save||0))||1;
-  $('saveBars').innerHTML=L>0?[...rows].sort((a,b)=>(b.save||0)-(a.save||0)).map(r=>`<div class="hbar${r===best?' t':''}"><span class="nm" title="${nm(r)}">${nm(r)}</span><span class="tr"><i style="width:${Math.max(2,100*(r.save||0)/maxSave)}%"></i></span><span class="v">${r.save!=null?fmt(r.save):'—'}${r.cut?` · −${r.cut} мес.`:''}</span></div>`).join(''):'<p class="note">Введите сумму выше, чтобы сравнить.</p>';
+  $('saveBars').innerHTML=L>0?[...rows].sort((a,b)=>(b.save||0)-(a.save||0)).map(r=>`<div class="hbar clickable${r===best?' t':''}" data-goto="${r.d.id}" role="button" tabindex="0" title="Перейти к долгу: ${nm(r)}"><span class="nm">${nm(r)}</span><span class="tr"><i style="width:${Math.max(2,100*(r.save||0)/maxSave)}%"></i></span><span class="v">${r.save!=null?fmt(r.save):'—'}${r.cut?` · −${r.cut} мес.`:''}</span></div>`).join(''):'<p class="note">Введите сумму выше, чтобы сравнить.</p>';
+  card.querySelectorAll('[data-goto]').forEach(el=>{
+    el.addEventListener('click',()=>goToDebt(el.dataset.goto));
+    if(el.tagName!=='BUTTON') el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goToDebt(el.dataset.goto)}});
+  });
 
   // insights
   const tips=[];
