@@ -6,31 +6,49 @@
 <meta name="description" content="Дашборд для плана закрытия кредитов: долги, бюджет, графики платежей и дата свободы от долгов.">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
 /* =========================================================================
-   MODERN UI / REDESIGN STYLES (Enabled by default via body.modern-ui)
+   MODERN UI — iOS LIQUID GLASS (AEROGLASS / FROSTED MORPHISM)
    ========================================================================= */
 
-/* Toggle Switch Pill */
+/* Toggle Switch Pill with Apple Control Center vibe */
 .ui-mode-toggle {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  padding: 4px 6px 4px 10px;
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  padding: 4px 6px 4px 12px;
   border-radius: 999px;
   font-size: 13px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
+:root[data-theme="dark"] .ui-mode-toggle,
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ui-mode-toggle {
+    background: rgba(30, 42, 36, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+}
+
 .ui-mode-lbl {
   color: var(--muted);
   font-weight: 500;
+  font-size: 12.5px;
 }
 .ui-pill-group {
   display: inline-flex;
-  background: var(--sunk);
+  background: rgba(0, 0, 0, 0.05);
   border-radius: 999px;
   padding: 2px;
   gap: 2px;
+}
+:root[data-theme="dark"] .ui-pill-group,
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ui-pill-group {
+    background: rgba(255, 255, 255, 0.08);
+  }
 }
 .ui-pill-btn {
   border: 0;
@@ -39,33 +57,59 @@
   font: inherit;
   font-size: 12.5px;
   font-weight: 600;
-  padding: 5px 11px;
+  padding: 5px 12px;
   border-radius: 999px;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
 }
 .ui-pill-btn:hover {
   color: var(--fg);
 }
 .ui-pill-btn.active {
-  background: var(--surface);
-  color: var(--fg);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  background: rgba(255, 255, 255, 0.95);
+  color: #16211C;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+:root[data-theme="dark"] .ui-pill-btn.active,
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ui-pill-btn.active {
+    background: rgba(255, 255, 255, 0.25);
+    color: #FFFFFF;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  }
 }
 
-/* Modern Layout & Themes */
+/* iOS Dynamic Liquid Glass Canvas Background */
 body.modern-ui {
-  --bg-gradient: radial-gradient(at 10% 10%, rgba(91, 192, 160, 0.08) 0px, transparent 50%),
-                 radial-gradient(at 90% 90%, rgba(91, 192, 160, 0.05) 0px, transparent 50%);
-  background-color: var(--bg);
-  background-image: var(--bg-gradient);
+  --glass-bg: rgba(255, 255, 255, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-specular: inset 0 1px 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.03);
+  --glass-shadow: 0 12px 36px -4px rgba(30, 70, 50, 0.08), 0 4px 14px -2px rgba(0, 0, 0, 0.04);
+  
+  background-color: #F0F4F1;
+  background-image: 
+    radial-gradient(circle at 15% 15%, rgba(91, 192, 160, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 85% 25%, rgba(126, 157, 224, 0.18) 0%, transparent 40%),
+    radial-gradient(circle at 50% 75%, rgba(212, 131, 174, 0.14) 0%, transparent 50%),
+    radial-gradient(circle at 80% 85%, rgba(91, 192, 160, 0.16) 0%, transparent 45%);
   background-attachment: fixed;
+  background-size: cover;
 }
+
 :root[data-theme="dark"] body.modern-ui,
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) body.modern-ui {
-    --bg-gradient: radial-gradient(at 10% 10%, rgba(91, 192, 160, 0.12) 0px, transparent 50%),
-                   radial-gradient(at 90% 90%, rgba(20, 30, 25, 0.8) 0px, transparent 50%);
+    --glass-bg: rgba(22, 33, 27, 0.65);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-specular: inset 0 1px 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.4);
+    --glass-shadow: 0 16px 40px -4px rgba(0, 0, 0, 0.45), 0 4px 16px -2px rgba(0, 0, 0, 0.3);
+    
+    background-color: #0D1411;
+    background-image: 
+      radial-gradient(circle at 15% 15%, rgba(91, 192, 160, 0.18) 0%, transparent 45%),
+      radial-gradient(circle at 85% 25%, rgba(126, 157, 224, 0.14) 0%, transparent 40%),
+      radial-gradient(circle at 50% 75%, rgba(160, 79, 122, 0.12) 0%, transparent 50%),
+      radial-gradient(circle at 80% 85%, rgba(91, 192, 160, 0.14) 0%, transparent 45%);
   }
 }
 
@@ -73,35 +117,46 @@ body.modern-ui .wrap {
   gap: 32px;
 }
 
-/* Modern Cards: Clean elevation and rounded corners */
+/* iOS Frosted Liquid Glass Cards */
 body.modern-ui section.card {
-  border-radius: 20px;
-  border: 1px solid var(--line);
-  box-shadow: 0 4px 20px -2px rgba(0,0,0,0.03), 0 2px 6px -1px rgba(0,0,0,0.02);
-  padding: 26px 28px;
-  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  background: var(--glass-bg);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  box-shadow: var(--glass-shadow), var(--glass-specular);
+  padding: 28px 32px;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 body.modern-ui section.card:hover {
-  box-shadow: 0 12px 28px -4px rgba(0,0,0,0.06), 0 4px 10px -2px rgba(0,0,0,0.03);
+  box-shadow: 0 20px 48px -6px rgba(0, 0, 0, 0.1), var(--glass-specular);
 }
 
-/* Modern Sticky Navigation Tabs */
+/* iOS Floating Island Sticky Navigation */
 body.modern-ui .jump {
   display: flex !important;
   gap: 8px;
   overflow-x: auto;
   position: sticky;
-  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
   z-index: 100;
   margin: -8px 0 0 0;
   padding: 8px 12px;
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
   border-radius: 999px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.9);
   scrollbar-width: none;
+}
+:root[data-theme="dark"] body.modern-ui .jump,
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.modern-ui .jump {
+    background: rgba(22, 33, 27, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  }
 }
 body.modern-ui .jump::-webkit-scrollbar { display: none; }
 body.modern-ui .jump button {
@@ -109,57 +164,86 @@ body.modern-ui .jump button {
   background: transparent;
   color: var(--muted);
   border-radius: 999px;
-  padding: 7px 16px;
+  padding: 7px 18px;
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 body.modern-ui .jump button:hover {
-  background: var(--sunk);
+  background: rgba(0, 0, 0, 0.05);
   color: var(--fg);
+}
+:root[data-theme="dark"] body.modern-ui .jump button:hover,
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.modern-ui .jump button:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
 }
 body.modern-ui .jump button.on {
   background: var(--accent);
   color: var(--accent-ink);
-  box-shadow: 0 2px 8px rgba(30, 107, 87, 0.25);
+  box-shadow: 0 3px 12px rgba(30, 107, 87, 0.35);
 }
 
-/* Modern Summary Grid */
+/* iOS Glass Summary Grid */
 body.modern-ui .summary {
-  border-radius: 20px;
-  border: 1px solid var(--line);
-  box-shadow: 0 8px 24px -4px rgba(0,0,0,0.04);
+  background: var(--glass-bg);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  box-shadow: var(--glass-shadow), var(--glass-specular);
+  overflow: hidden;
 }
 body.modern-ui .summary > div {
-  padding: 22px 24px;
+  padding: 24px 26px;
+  border-color: rgba(0, 0, 0, 0.06);
 }
+:root[data-theme="dark"] body.modern-ui .summary > div,
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.modern-ui .summary > div {
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+}
+
 body.modern-ui .summary .hero {
-  background: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 85%, #000) 100%);
+  background: linear-gradient(135deg, rgba(30, 107, 87, 0.95) 0%, rgba(18, 70, 56, 0.95) 100%);
+  backdrop-filter: blur(20px);
   position: relative;
   overflow: hidden;
 }
 body.modern-ui .summary .hero::after {
   content: '🎯';
   position: absolute;
-  right: -10px;
+  right: -8px;
   bottom: -15px;
-  font-size: 80px;
-  opacity: 0.12;
+  font-size: 85px;
+  opacity: 0.14;
   pointer-events: none;
   line-height: 1;
 }
 
-/* Modern Freedom Section */
+/* iOS Freedom Section with Liquid Controls */
 body.modern-ui .freedom {
-  background: linear-gradient(to bottom, var(--surface), color-mix(in srgb, var(--surface) 97%, var(--accent-soft)));
+  position: relative;
 }
 body.modern-ui .freedom .fctl {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8), 0 4px 14px rgba(0, 0, 0, 0.03);
+}
+:root[data-theme="dark"] body.modern-ui .freedom .fctl,
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.modern-ui .freedom .fctl {
+    background: rgba(30, 42, 36, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 4px 14px rgba(0, 0, 0, 0.2);
+  }
 }
 body.modern-ui .freedom input[type="range"] {
   height: 8px;
@@ -167,44 +251,73 @@ body.modern-ui .freedom input[type="range"] {
   accent-color: var(--accent);
 }
 
-/* Modern Debt Rows */
+/* iOS Row List Items with Glass Hover */
 body.modern-ui .drow {
-  border-radius: 12px;
-  padding: 10px 10px;
-  transition: background 0.15s ease;
+  border-radius: 14px;
+  padding: 10px 12px;
+  transition: all 0.18s ease;
 }
 body.modern-ui .drow:hover {
-  background: var(--sunk);
+  background: rgba(0, 0, 0, 0.04);
+}
+:root[data-theme="dark"] body.modern-ui .drow:hover,
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.modern-ui .drow:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
 }
 body.modern-ui .dghead {
-  padding: 14px 10px;
-  border-radius: 12px;
-  transition: background 0.15s ease;
+  padding: 14px 12px;
+  border-radius: 14px;
+  transition: all 0.18s ease;
 }
 body.modern-ui .dghead:hover {
-  background: var(--sunk);
+  background: rgba(0, 0, 0, 0.04);
+}
+:root[data-theme="dark"] body.modern-ui .dghead:hover,
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.modern-ui .dghead:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
 }
 
-/* Modern Budget Columns */
+/* iOS Glass Budget Columns */
 body.modern-ui .bcol {
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7);
+}
+:root[data-theme="dark"] body.modern-ui .bcol,
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.modern-ui .bcol {
+    background: rgba(25, 36, 30, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  }
 }
 
-/* Modern Buttons */
+/* iOS Tactile Buttons */
 body.modern-ui .btn {
-  border-radius: 12px;
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 body.modern-ui .btn:hover {
-  transform: translateY(-1px);
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
 }
 body.modern-ui .btn:active {
-  transform: translateY(0);
+  transform: scale(0.98);
 }
 body.modern-ui .btn.primary {
-  box-shadow: 0 2px 10px rgba(30, 107, 87, 0.2);
+  background: var(--accent);
+  border-color: transparent;
+  box-shadow: 0 4px 16px rgba(30, 107, 87, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.35);
 }
 
 </style>
