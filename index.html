@@ -443,6 +443,56 @@ details.sched summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size
 @media (max-width:420px){.summary{grid-template-columns:1fr}.summary>div{border-right:0;border-bottom:1px solid var(--line)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
+/* ===== PRE-AUTH QUIZ ===== */
+.auth-overlay{overflow-y:auto;align-items:flex-start!important;padding:5vh 0}
+.qz-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px 32px 32px;max-width:540px;width:92%;margin:auto;box-shadow:0 10px 40px rgba(0,0,0,.06)}
+.qz-top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.qz-back{border:0;background:var(--sunk);color:var(--fg);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;flex:none}
+.qz-bar{flex:1;height:6px;background:var(--sunk);border-radius:6px;overflow:hidden}
+.qz-bar i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .35s}
+.qz-count{font-size:12px;color:var(--muted);min-width:38px;text-align:right}
+.qz-step{animation:ob-in .35s ease}
+.qz-emoji{font-size:44px;line-height:1;margin-bottom:12px}
+.qz-step h2{font-family:var(--display);font-size:22px;line-height:1.3;margin:0 0 8px}
+.qz-step .qz-sub{color:var(--muted);margin:0 0 20px;font-size:15px;line-height:1.5}
+.qz-chips{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
+.qz-chip{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:14px;padding:13px 16px;font:inherit;font-size:15px;cursor:pointer;transition:border-color .15s,background .15s}
+.qz-chip:hover{border-color:var(--accent)}
+.qz-chip.on{border-color:var(--accent);background:var(--accent-soft)}
+.qz-chip .ic{font-size:20px;flex:none}
+.qz-chip .ck{margin-left:auto;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line);flex:none;display:grid;place-items:center;font-size:13px;color:var(--accent-ink)}
+.qz-chip.on .ck{background:var(--accent);border-color:var(--accent)}
+.qz-field{display:block;margin-bottom:16px}
+.qz-field span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.qz-field input{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font:inherit;font-size:17px;background:var(--surface);color:var(--fg)}
+.qz-field input:focus{outline:none;border-color:var(--accent)}
+.qz-field small{display:block;font-size:12px;color:var(--muted);margin-top:5px}
+.qz-btn{width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-size:16px;font-weight:600;background:var(--accent);color:var(--accent-ink);cursor:pointer;transition:opacity .15s}
+.qz-btn:disabled{opacity:.4;cursor:default}
+.qz-link{display:block;margin:14px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:14px}
+.qz-hint{background:var(--sunk);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--muted);margin:-4px 0 18px;line-height:1.5}
+.qz-big{font-family:var(--display);font-size:34px;color:var(--accent);margin:4px 0 2px;line-height:1.2}
+.qz-res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.qz-res>div{background:var(--sunk);border-radius:14px;padding:14px}
+.qz-res b{display:block;font-size:17px;margin-top:4px}
+.qz-res small{color:var(--muted);font-size:12px}
+.qz-res .bad b{color:#C0492F}
+.qz-res .good{background:var(--accent-soft)}
+.qz-range{width:100%;accent-color:var(--accent);margin:6px 0 2px}
+.qz-list{margin:0 0 20px;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.qz-list li{font-size:14px;line-height:1.45;padding-left:26px;position:relative}
+.qz-list li:before{content:'✓';position:absolute;left:4px;color:var(--accent);font-weight:700}
+.qz-warn{background:#FCEBE6;color:#8A2F1C;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:16px;line-height:1.45}
+:root[data-theme="dark"] .qz-warn{background:#3A1F18;color:#F2B8A8}
+.qz-auth{display:none;flex-direction:column;align-items:center;gap:6px;margin-top:6px}
+.qz-step .qz-auth{display:flex}
+.qz-auth .g-signin-btn{width:100%;justify-content:center;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.qz-auth .g-signin-btn svg{background:#fff;border-radius:50%;padding:3px;width:24px;height:24px;box-sizing:border-box}
+.qz-note{font-size:12px;color:var(--muted);text-align:center;margin:6px 0 0}
+.qz-err{font-size:13px;color:#d33;margin:4px 0 0;min-height:1em;text-align:center}
+.qz-wait{text-align:center;color:var(--muted);padding:40px 0}
+@media (max-width:480px){.qz-card{padding:22px 18px 24px}.qz-step h2{font-size:19px}.qz-big{font-size:28px}}
+
 /* ===== AUTH OVERLAY ===== */
 .auth-overlay{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .4s}
 .auth-overlay.hidden{opacity:0;pointer-events:none}
@@ -497,17 +547,22 @@ details.sched summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size
 
 <!-- Auth overlay -->
 <div class="auth-overlay" id="authOverlay">
-  <div class="auth-card">
-    <div class="logo-emoji">💰</div>
-    <h1>План закрытия долгов</h1>
-    <p>Дашборд для управления кредитами — рассчитайте план погашения и станьте свободны от долгов.</p>
+  <div class="qz-card">
+    <div class="qz-top" id="qzTop" hidden>
+      <button type="button" class="qz-back" id="qzBack" aria-label="Назад">←</button>
+      <div class="qz-bar"><i id="qzBar"></i></div>
+      <span class="qz-count" id="qzCount"></span>
+    </div>
+    <div id="qzBody"><div class="qz-wait">Загрузка…</div></div>
+  </div>
+  <div id="authBlock" class="qz-auth">
     <button class="g-signin-btn" id="googleSignIn" type="button">
       <svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A10.96 10.96 0 0 0 1 12c0 1.77.42 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
-      Войти через Google
+      <span id="gBtnText">Войти через Google</span>
     </button>
-    <p style="font-size:12px;color:var(--muted)" id="authNote">Данные хранятся только в вашем браузере</p>
-    <button type="button" id="guestBtn" style="display:none;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px">Продолжить без входа</button>
-    <p id="authErr" style="font-size:13px;color:#d33;min-height:1em"></p>
+    <p class="qz-note" id="authNote">Данные хранятся только в вашем браузере</p>
+    <button type="button" class="qz-link" id="guestBtn" style="display:none">Продолжить без входа</button>
+    <p id="authErr" class="qz-err"></p>
   </div>
 </div>
 
@@ -1928,6 +1983,7 @@ function applyLoaded(data){
 
 function boot(){
   try{const raw=localStorage.getItem(LS);if(raw)applyLoaded(JSON.parse(raw))}catch(e){}
+  try{qzSeedPlan()}catch(e){}
   fillTop();renderRows();render();
   setSave('', S.sample?'Пример — не сохранён':'Из этого браузера');
   loaded=true;
@@ -2006,6 +2062,180 @@ async function importInbox(u){
 }
 setInterval(()=>{if(loaded&&!saveT&&!saving&&autoSyncAll()){keepFocus(()=>{renderRows();render()})}},60000);
 let rT;window.addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(render,150)});
+
+/* ===== PRE-AUTH QUIZ (воронка до входа) ===== */
+const QZ_KEY = 'debt-plan-quiz';
+const QZ_PAINS = [
+  ['😵', 'Не понимаю, сколько всего должен'],
+  ['📈', 'Проценты съедают весь доход'],
+  ['📅', 'Путаюсь в датах платежей, бывают просрочки'],
+  ['💸', 'После платежей не остаётся денег на жизнь'],
+  ['🔁', 'Беру новый кредит, чтобы закрыть старый'],
+  ['🚀', 'Хочу закрыть долги как можно быстрее']
+];
+const QZ_TYPES = [
+  ['🏦', 'Потребкредит', 30], ['💳', 'Кредитная карта', 35], ['🛍️', 'Рассрочка', 0],
+  ['⚡', 'Микрозайм (МФО)', 56], ['🚗', 'Автокредит', 20], ['🏠', 'Ипотека', 14],
+  ['🤝', 'Долг частному лицу', 0], ['📄', 'Другое', 25]
+];
+const QZ_TIPS = {
+  0: 'Все долги в одном месте: общий остаток, платежи и переплата видны сразу',
+  1: 'Покажем самый дорогой долг и сколько сэкономит каждый досрочный платёж',
+  2: 'График платежей с напоминанием, сколько дней осталось до следующего',
+  3: 'Бюджет и аналитика расходов: найдём, где освободить деньги',
+  4: 'План «Свобода» — закрываем долги без новых кредитов',
+  5: 'Стратегии «лавина» и «снежный ком» — выберете самую быструю'
+};
+let Q = (() => { try { return JSON.parse(localStorage.getItem(QZ_KEY) || 'null') } catch (e) { return null } })()
+  || { step: 0, pains: [], types: [], debts: {}, income: '', expenses: '', extra: null };
+let qzStarted = false;
+const qzSave = () => { try { localStorage.setItem(QZ_KEY, JSON.stringify(Q)) } catch (e) {} };
+const qzNum = v => { const x = parseFloat(String(v).replace(/[^\d.,]/g, '').replace(',', '.')); return isFinite(x) && x > 0 ? x : 0 };
+const qzEsc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// steps: welcome, pains, types, one per type, budget, result
+function qzSteps() { return ['welcome', 'pains', 'types', ...Q.types.map(t => 'debt:' + t), 'budget', 'result'] }
+function qzDebtList() {
+  return Q.types.map(t => {
+    const d = Q.debts[t] || {}; const def = (QZ_TYPES.find(x => x[1] === t) || [0, 0, 20])[2];
+    return { id: 'q' + t, name: t, type: t, bal: qzNum(d.bal), rate: d.rate === '' || d.rate == null ? def : +d.rate || 0, min: qzNum(d.min), overdue: false };
+  }).filter(d => d.bal > 0);
+}
+function qzFree() { return qzNum(Q.income) - qzNum(Q.expenses) - qzDebtList().reduce((a, d) => a + d.min, 0) }
+
+function qzRender() {
+  qzStarted = true;
+  const steps = qzSteps();
+  if (Q.step >= steps.length) Q.step = steps.length - 1;
+  const key = steps[Q.step];
+  const body = $('qzBody');
+  const top = $('qzTop');
+  top.hidden = key === 'welcome';
+  $('qzBar').style.width = Math.round(Q.step / (steps.length - 1) * 100) + '%';
+  $('qzCount').textContent = Q.step + '/' + (steps.length - 1);
+  // park the auth block back in the overlay before re-rendering
+  $('authOverlay').appendChild($('authBlock'));
+  let h = '';
+  if (key === 'welcome') {
+    h = `<div class="qz-step" style="text-align:center">
+      <div class="qz-emoji">💰</div>
+      <h2>Узнайте, когда вы освободитесь от долгов</h2>
+      <p class="qz-sub">Ответьте на несколько вопросов — это займёт 2 минуты. В конце покажем дату, когда вы закроете все кредиты, и как сделать это быстрее.</p>
+      <button class="qz-btn" type="button" data-next>Начать расчёт</button>
+      <button class="qz-link" type="button" id="qzHaveAcc">У меня уже есть аккаунт — войти</button>
+      <div id="qzLoginSlot"></div>
+    </div>`;
+  } else if (key === 'pains') {
+    h = `<div class="qz-step"><h2>Что беспокоит вас больше всего?</h2>
+      <p class="qz-sub">Можно выбрать несколько — подстроим план под вашу ситуацию.</p>
+      <div class="qz-chips">${QZ_PAINS.map((p, i) => `<button type="button" class="qz-chip${Q.pains.includes(i) ? ' on' : ''}" data-pain="${i}"><span class="ic">${p[0]}</span>${p[1]}<span class="ck">✓</span></button>`).join('')}</div>
+      <button class="qz-btn" type="button" data-next ${Q.pains.length ? '' : 'disabled'}>Дальше</button></div>`;
+  } else if (key === 'types') {
+    h = `<div class="qz-step"><h2>Какие у вас есть долги?</h2>
+      <p class="qz-sub">Отметьте все виды — дальше по каждому спросим остаток и платёж.</p>
+      <div class="qz-chips">${QZ_TYPES.map(t => `<button type="button" class="qz-chip${Q.types.includes(t[1]) ? ' on' : ''}" data-type="${qzEsc(t[1])}"><span class="ic">${t[0]}</span>${t[1]}<span class="ck">✓</span></button>`).join('')}</div>
+      <button class="qz-btn" type="button" data-next ${Q.types.length ? '' : 'disabled'}>Дальше</button></div>`;
+  } else if (key.startsWith('debt:')) {
+    const t = key.slice(5); const ti = QZ_TYPES.find(x => x[1] === t) || ['📄', t, 20];
+    const d = Q.debts[t] || (Q.debts[t] = { bal: '', min: '', rate: '' });
+    h = `<div class="qz-step"><div class="qz-emoji">${ti[0]}</div><h2>${qzEsc(t)}</h2>
+      <p class="qz-sub">Если таких долгов несколько — сложите суммы. Точность не важна, примерно тоже подойдёт.</p>
+      <label class="qz-field"><span>Сколько осталось выплатить, ₸</span><input inputmode="numeric" data-f="bal" value="${qzEsc(d.bal)}" placeholder="например, 1 200 000"></label>
+      <label class="qz-field"><span>Ежемесячный платёж, ₸</span><input inputmode="numeric" data-f="min" value="${qzEsc(d.min)}" placeholder="например, 58 000"></label>
+      <label class="qz-field"><span>Ставка, % годовых</span><input inputmode="decimal" data-f="rate" value="${qzEsc(d.rate)}" placeholder="${ti[2]}"><small>Не знаете — оставьте пустым, возьмём типичную: ${ti[2]}%</small></label>
+      <button class="qz-btn" type="button" data-next>Дальше</button></div>`;
+  } else if (key === 'budget') {
+    h = `<div class="qz-step"><div class="qz-emoji">👛</div><h2>Ваш бюджет в месяц</h2>
+      <p class="qz-sub">Нужно, чтобы понять, сколько денег можно направить на досрочное погашение.</p>
+      <label class="qz-field"><span>Доход в месяц, ₸</span><input inputmode="numeric" data-q="income" value="${qzEsc(Q.income)}" placeholder="например, 600 000"></label>
+      <label class="qz-field"><span>Обязательные расходы (без платежей по долгам), ₸</span><input inputmode="numeric" data-q="expenses" value="${qzEsc(Q.expenses)}" placeholder="например, 300 000"><small>Аренда, еда, транспорт, коммуналка, связь</small></label>
+      <button class="qz-btn" type="button" data-next>Рассчитать дату свободы</button></div>`;
+  } else if (key === 'result') {
+    h = qzResultHtml();
+  }
+  body.innerHTML = h;
+  qzBind(key);
+  qzSave();
+}
+
+function qzResultHtml() {
+  const list = qzDebtList();
+  if (!list.length) return `<div class="qz-step"><h2>Не хватает данных</h2><p class="qz-sub">Укажите остаток хотя бы по одному долгу.</p><button class="qz-btn" type="button" id="qzRestart">Заполнить заново</button></div>`;
+  const total = list.reduce((a, d) => a + d.bal, 0);
+  const mins = list.reduce((a, d) => a + d.min, 0);
+  const free = qzFree();
+  const maxExtra = Math.max(0, Math.floor(free / 1000) * 1000);
+  if (Q.extra == null || Q.extra > maxExtra) Q.extra = Math.floor(maxExtra * 0.8 / 1000) * 1000;
+  const base = simulate('min', 0, list.map(d => ({ ...d })));
+  const plan = simulate('avalanche', Q.extra, list.map(d => ({ ...d })));
+  const when = r => r.months == null ? 'никогда' : monthLabel(r.months, true);
+  const faster = base.months != null && plan.months != null ? base.months - plan.months : null;
+  const save = base.months != null && plan.months != null ? Math.max(0, base.interest - plan.interest) : null;
+  const tips = Q.pains.map(i => QZ_TIPS[i]).filter(Boolean);
+  if (!tips.length) tips.push(QZ_TIPS[0]);
+  return `<div class="qz-step">
+    <p class="qz-sub" style="margin-bottom:4px">${plan.months != null ? 'Вы можете освободиться от долгов через' : 'При текущих платежах'}</p>
+    <div class="qz-big">${plan.months != null ? dur(plan.months) : 'долг не уменьшается'}</div>
+    <p class="qz-sub">${plan.months != null ? `Дата свободы — <b>${when(plan)}</b>. Без новых кредитов.` : 'Платежи не покрывают проценты: нужен план, иначе долг будет только расти.'}</p>
+    ${free < 0 ? `<div class="qz-warn">Платежи по долгам больше, чем остаётся после расходов (не хватает ${fmt(-free)} в месяц). В приложении поможем найти, что сократить, и какой долг закрыть первым.</div>` : ''}
+    <div class="qz-res">
+      <div><small>Всего долгов</small><b>${fmt(total)}</b></div>
+      <div><small>Платежи в месяц</small><b>${fmt(mins)}</b></div>
+      <div class="bad"><small>Только минимальные платежи</small><b>${base.months != null ? dur(base.months) : 'долг растёт'}</b>${base.months != null ? `<small>переплата ${fmt(base.interest)}</small>` : ''}</div>
+      <div class="good"><small>По нашему плану</small><b>${plan.months != null ? dur(plan.months) : '—'}</b>${plan.months != null ? `<small>переплата ${fmt(plan.interest)}</small>` : ''}</div>
+    </div>
+    ${maxExtra > 0 ? `<label class="qz-field"><span>Добавлять к платежам сверху: <b id="qzExtraV">${fmt(Q.extra)}</b> в месяц</span>
+      <input type="range" class="qz-range" id="qzExtra" min="0" max="${maxExtra}" step="1000" value="${Q.extra}">
+      <small>Свободно после расходов и платежей: ${fmt(free)}</small></label>` : ''}
+    ${faster > 0 ? `<div class="qz-hint" style="margin-top:0">🎯 Это на <b>${dur(faster)}</b> быстрее${save > 0 ? ` и экономия <b>${fmt(save)}</b> на процентах` : ''}.</div>` : ''}
+    <div id="qzAuthSlot"></div>
+    <p style="font-weight:600;margin:22px 0 10px">В приложении для вас:</p>
+    <ul class="qz-list">${tips.map(t => `<li>${t}</li>`).join('')}</ul>
+    <button class="qz-link" type="button" id="qzRestart">Пройти расчёт заново</button>
+  </div>`;
+}
+
+function qzBind(key) {
+  const body = $('qzBody');
+  body.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => { Q.step++; qzRender(); window.scrollTo(0, 0); $('authOverlay').scrollTop = 0 }));
+  body.querySelectorAll('[data-pain]').forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.pain; Q.pains = Q.pains.includes(i) ? Q.pains.filter(x => x !== i) : [...Q.pains, i]; qzRender();
+  }));
+  body.querySelectorAll('[data-type]').forEach(b => b.addEventListener('click', () => {
+    const t = b.dataset.type; Q.types = Q.types.includes(t) ? Q.types.filter(x => x !== t) : [...Q.types, t];
+    Q.types.sort((a, c) => QZ_TYPES.findIndex(x => x[1] === a) - QZ_TYPES.findIndex(x => x[1] === c)); qzRender();
+  }));
+  const fmtIn = inp => { const raw = inp.value.replace(/\D/g, ''); inp.value = raw ? (+raw).toLocaleString('ru-RU').replace(/,/g, ' ') : ''; };
+  body.querySelectorAll('input[data-f]').forEach(inp => inp.addEventListener('input', () => {
+    if (inp.dataset.f !== 'rate') fmtIn(inp);
+    Q.debts[key.slice(5)][inp.dataset.f] = inp.value; qzSave();
+    const d = Q.debts[key.slice(5)]; body.querySelector('[data-next]').disabled = !qzNum(d.bal);
+  }));
+  body.querySelectorAll('input[data-q]').forEach(inp => inp.addEventListener('input', () => { fmtIn(inp); Q[inp.dataset.q] = inp.value; Q.extra = null; qzSave() }));
+  if (key.startsWith('debt:')) body.querySelector('[data-next]').disabled = !qzNum((Q.debts[key.slice(5)] || {}).bal);
+  const first = body.querySelector('input:not([type=range])'); if (first && matchMedia('(min-width:700px)').matches) first.focus();
+  body.querySelectorAll('input:not([type=range])').forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') { const n = body.querySelector('[data-next]'); if (n && !n.disabled) n.click() } }));
+  const r = $('qzRestart'); if (r) r.addEventListener('click', () => { Q = { step: 1, pains: [], types: [], debts: {}, income: '', expenses: '', extra: null }; qzRender() });
+  const ex = $('qzExtra'); if (ex) ex.addEventListener('change', () => { Q.extra = +ex.value; qzRender() });
+  if (ex) ex.addEventListener('input', () => { $('qzExtraV').textContent = fmt(+ex.value) });
+  if (key === 'result') {
+    $('qzAuthSlot').appendChild($('authBlock'));
+    $('gBtnText').textContent = FB_ON ? 'Сохранить план — войти через Google' : 'Открыть мой план';
+  }
+  const ha = $('qzHaveAcc');
+  if (ha) ha.addEventListener('click', () => { ha.remove(); $('qzLoginSlot').appendChild($('authBlock')); $('gBtnText').textContent = 'Войти через Google' });
+}
+$('qzBack').addEventListener('click', () => { if (Q.step > 0) { Q.step--; qzRender() } });
+
+// after sign-in: turn quiz answers into a starting plan (only if the user has no plan yet)
+function qzSeedPlan() {
+  const list = qzDebtList();
+  if (!S.sample || !list.length) return false;
+  S = { sample: false, income: qzNum(Q.income) || '', incomes: [], expenses: qzNum(Q.expenses) || '', expItems: [], subs: [], reserve: '',
+    extra: Q.extra || 0, method: 'avalanche', debts: list.map(d => ({ ...d, id: uid(), name: d.type + ' (из расчёта)' })) };
+  try { localStorage.removeItem(QZ_KEY) } catch (e) {}
+  return true;
+}
 
 /* ===== GOOGLE AUTH + FIREBASE ===== */
 // Публичная конфигурация веб-приложения Firebase (это не секрет — доступ защищают правила Firestore).
@@ -2089,10 +2319,10 @@ document.getElementById('googleSignIn').addEventListener('click', async () => {
   try { saved = JSON.parse(localStorage.getItem('debt-plan-user') || 'null'); } catch (e) {}
   if (!FB_ON) {
     // Firebase not configured: local-only mode
-    if (saved) { currentUser = saved; showApp(); }
+    if (saved) { currentUser = saved; showApp(); } else qzRender();
     return;
   }
-  document.getElementById('authNote').textContent = 'После входа долги сохраняются в облаке и доступны на всех ваших устройствах';
+  document.getElementById('authNote').textContent = 'План сохранится в облаке и будет доступен на всех ваших устройствах';
   document.getElementById('guestBtn').style.display = '';
   firebase.initializeApp(FIREBASE_CONFIG);
   fbDb = firebase.firestore();
@@ -2106,7 +2336,7 @@ document.getElementById('googleSignIn').addEventListener('click', async () => {
       if (appShown) location.reload(); else showApp();
     } else if (saved && saved.guest) {
       currentUser = saved; showApp();
-    }
+    } else if (!qzStarted) qzRender();
   });
 })();
 
