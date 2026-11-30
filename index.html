@@ -9,7 +9,9 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap">
-<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 /* Layout: one column ledger — summary strip, inputs, debts table, chart, closing order, method comparison */
 :root{
@@ -503,7 +505,9 @@ details.sched summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size
       <svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A10.96 10.96 0 0 0 1 12c0 1.77.42 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
       Войти через Google
     </button>
-    <p style="font-size:12px;color:var(--muted)">Данные хранятся только в вашем браузере</p>
+    <p style="font-size:12px;color:var(--muted)" id="authNote">Данные хранятся только в вашем браузере</p>
+    <button type="button" id="guestBtn" style="display:none;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px">Продолжить без входа</button>
+    <p id="authErr" style="font-size:13px;color:#d33;min-height:1em"></p>
   </div>
 </div>
 
@@ -1929,7 +1933,31 @@ function boot(){
   loaded=true;
   connect();
 }
+function parsePlan(d){try{return d&&typeof d.plan==='string'?JSON.parse(d.plan):null}catch(e){return null}}
+async function fbConnect(){
+  try{
+    const ref=fbDb.collection('users').doc(fbUser.uid);
+    // store the plan as a JSON string: Firestore forbids nested arrays and undefined values
+    docRef={set:body=>ref.set({plan:JSON.stringify(body),email:fbUser.email||'',updatedAt:firebase.firestore.FieldValue.serverTimestamp()})};
+    setSave('', 'Загрузка из облака…');
+    const snap=await ref.get();
+    const data=snap.exists?parsePlan(snap.data()):null;
+    if(data)lastRemote=canon(data);
+    if(data&&applyLoaded(data)){fillTop();keepFocus(()=>{renderRows();render()});setSave('ok','Синхронизировано с облаком')}
+    else if(!S.sample){doSave()}
+    else setSave('', 'Пример — не сохранён');
+    // live sync: changes made on another device/tab show up here
+    ref.onSnapshot(sn=>{
+      if(!sn.exists||sn.metadata.hasPendingWrites)return;
+      const d=parsePlan(sn.data());if(!d)return;const j=canon(d);
+      if(j===lastRemote)return;lastRemote=j;
+      if(saveT||saving)return;
+      if(applyLoaded(d)){fillTop();keepFocus(()=>{renderRows();render()});setSave('ok','Обновлено из облака')}
+    },()=>{});
+  }catch(e){console.warn('Firestore',e);setSave('', 'Облако недоступно — сохранено в браузере')}
+}
 async function connect(){
+  if(fbUser&&fbDb)return fbConnect();
   if(!window.claude||!window.claude.use){setSave('', S.sample?'Пример — не сохранён':'Сохранение в браузере');return}
   window.claude.use('sample').then(sm=>{sampleApi=sm;if(sm&&sm.limits)sm.limits().then(l=>{sampleLimits=l}).catch(()=>{})}).catch(()=>{});
   window.claude.use('assets').then(as=>{assetsApi=as}).catch(()=>{});
@@ -1979,19 +2007,19 @@ async function importInbox(u){
 setInterval(()=>{if(loaded&&!saveT&&!saving&&autoSyncAll()){keepFocus(()=>{renderRows();render()})}},60000);
 let rT;window.addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(render,150)});
 
-/* ===== GOOGLE AUTH ===== */
-// ⚠️ ЗАМЕНИТЕ НА СВОЙ CLIENT ID из Google Cloud Console
-// Инструкция: https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid
-const GOOGLE_CLIENT_ID = 'YOUR_CLIENT_ID.apps.googleusercontent.com';
-
-let currentUser = null;
-
-function handleCredentialResponse(response) {
-  const payload = JSON.parse(atob(response.credential.split('.')[1]));
-  currentUser = { name: payload.name, email: payload.email, picture: payload.picture };
-  localStorage.setItem('debt-plan-user', JSON.stringify(currentUser));
-  showApp();
-}
+/* ===== GOOGLE AUTH + FIREBASE ===== */
+// Публичная конфигурация веб-приложения Firebase (это не секрет — доступ защищают правила Firestore).
+// Firebase Console → Project settings → Your apps → Web app → SDK setup and configuration.
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyD7DlHIpFb6aBh__Gsb_PiBDH2OpTKdKHE",
+  authDomain: "debt-plan-ea79c.firebaseapp.com",
+  projectId: "debt-plan-ea79c",
+  storageBucket: "debt-plan-ea79c.firebasestorage.app",
+  messagingSenderId: "162202637961",
+  appId: "1:162202637961:web:6b9b3b67e18a8b89a65858"
+};
+const FB_ON = !!(FIREBASE_CONFIG.apiKey && window.firebase);
+let fbUser = null, fbDb = null, currentUser = null, appShown = false;
 
 function showApp() {
   const ov = document.getElementById('authOverlay');
@@ -2002,21 +2030,32 @@ function showApp() {
   if (currentUser) {
     const u = document.getElementById('authUser');
     u.hidden = false;
-    document.getElementById('authAvatar').src = currentUser.picture || '';
+    const av = document.getElementById('authAvatar');
+    if (currentUser.picture) { av.src = currentUser.picture; av.style.display = ''; } else av.style.display = 'none';
     document.getElementById('authName').textContent = currentUser.name || '';
     document.getElementById('authEmail').textContent = currentUser.email || '';
   }
+  if (appShown) return;
+  appShown = true;
   if (!loaded) boot();
-  // onboarding: show on first visit
-  if (!localStorage.getItem('debt-plan-onboarded')) {
-    setTimeout(showOnboardingWelcome, 600);
-  }
+  if (!localStorage.getItem('debt-plan-onboarded')) setTimeout(showOnboardingWelcome, 600);
 }
 
-function signOut() {
-  currentUser = null;
+function enterGuest() {
+  currentUser = { name: 'Гость', email: 'Данные только в этом браузере', picture: '', guest: true };
+  localStorage.setItem('debt-plan-user', JSON.stringify(currentUser));
+  showApp();
+}
+
+async function signOut() {
+  const wasCloud = !!fbUser;
   localStorage.removeItem('debt-plan-user');
-  google.accounts.id.disableAutoSelect();
+  if (wasCloud) {
+    // the plan lives in the cloud; don't leave a copy for the next person on this browser
+    try { localStorage.removeItem(LS); } catch (e) {}
+    try { await firebase.auth().signOut(); } catch (e) {}
+    try { await fbDb.clearPersistence(); } catch (e) {}
+  }
   location.reload();
 }
 
@@ -2027,48 +2066,48 @@ document.getElementById('authUser').addEventListener('click', e => {
 });
 document.addEventListener('click', () => document.getElementById('authMenu').classList.remove('show'));
 document.getElementById('signOutBtn').addEventListener('click', signOut);
+document.getElementById('guestBtn').addEventListener('click', enterGuest);
 
-// Google Sign-In button click
-document.getElementById('googleSignIn').addEventListener('click', () => {
-  if (GOOGLE_CLIENT_ID.startsWith('YOUR_')) {
-    // Demo mode: skip real Google auth, go straight to app
-    currentUser = { name: 'Гость', email: 'guest@demo', picture: '' };
-    localStorage.setItem('debt-plan-user', JSON.stringify(currentUser));
-    showApp();
-    return;
+document.getElementById('googleSignIn').addEventListener('click', async () => {
+  if (!FB_ON) { enterGuest(); return; }
+  const err = document.getElementById('authErr'); err.textContent = '';
+  const provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  try {
+    await firebase.auth().signInWithPopup(provider);
+  } catch (e) {
+    if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) {
+      firebase.auth().signInWithRedirect(provider);
+    } else if (e && e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
+      err.textContent = 'Не удалось войти: ' + (e.message || e.code);
+    }
   }
-  google.accounts.id.prompt();
 });
 
-// Initialize Google Sign-In
-function initGoogleAuth() {
-  if (GOOGLE_CLIENT_ID.startsWith('YOUR_')) return; // skip if no real client ID
-  if (typeof google === 'undefined' || !google.accounts) return;
-  google.accounts.id.initialize({
-    client_id: GOOGLE_CLIENT_ID,
-    callback: handleCredentialResponse,
-    auto_select: true
-  });
-}
-
-// Check for saved session
 (function authBoot() {
-  try {
-    const saved = localStorage.getItem('debt-plan-user');
-    if (saved) {
-      currentUser = JSON.parse(saved);
-      showApp();
-      return;
-    }
-  } catch(e) {}
-  // Try to init Google auth
-  if (typeof google !== 'undefined' && google.accounts) {
-    initGoogleAuth();
-  } else {
-    window.addEventListener('load', () => {
-      setTimeout(initGoogleAuth, 500);
-    });
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('debt-plan-user') || 'null'); } catch (e) {}
+  if (!FB_ON) {
+    // Firebase not configured: local-only mode
+    if (saved) { currentUser = saved; showApp(); }
+    return;
   }
+  document.getElementById('authNote').textContent = 'После входа долги сохраняются в облаке и доступны на всех ваших устройствах';
+  document.getElementById('guestBtn').style.display = '';
+  firebase.initializeApp(FIREBASE_CONFIG);
+  fbDb = firebase.firestore();
+  fbDb.enablePersistence({ synchronizeTabs: true }).catch(() => {}); // offline cache
+  firebase.auth().getRedirectResult().catch(e => { document.getElementById('authErr').textContent = 'Не удалось войти: ' + (e.message || e.code); });
+  firebase.auth().onAuthStateChanged(user => {
+    if (user) {
+      fbUser = user;
+      currentUser = { name: user.displayName || user.email, email: user.email, picture: user.photoURL || '', uid: user.uid };
+      localStorage.setItem('debt-plan-user', JSON.stringify(currentUser));
+      if (appShown) location.reload(); else showApp();
+    } else if (saved && saved.guest) {
+      currentUser = saved; showApp();
+    }
+  });
 })();
 
 
