@@ -438,6 +438,34 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--a
 .chk input{width:auto}
 .del{border:0;background:transparent;color:var(--muted);font-size:20px;cursor:pointer;border-radius:6px;height:34px}
 .del:hover{background:var(--bad-soft);color:var(--bad)}
+
+/* Victories & Archive Section */
+.victories-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+.vstat-card{background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden}
+.vstat-card .vicon{font-size:22px;margin-bottom:2px}
+.vstat-card .vval{font-size:22px;font-weight:700;color:var(--good);font-variant-numeric:tabular-nums}
+.vstat-card .vlbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.vstat-card::after{content:'';position:absolute;right:-15px;bottom:-15px;width:70px;height:70px;background:radial-gradient(circle,var(--good-soft) 0%,transparent 70%);border-radius:50%;pointer-events:none}
+.victories-list{display:flex;flex-direction:column;gap:10px}
+.vitem{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:14px;transition:all .18s ease;position:relative}
+.vitem:hover{border-color:var(--good);box-shadow:0 4px 16px rgba(0,0,0,0.04)}
+.vitem-left{display:flex;align-items:center;gap:12px;min-width:0}
+.vbadge{width:36px;height:36px;border-radius:50%;background:var(--good-soft);color:var(--good);display:grid;place-items:center;font-size:18px;flex:none}
+.vmeta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.vname{font-weight:700;font-size:15px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vsub{font-size:12px;color:var(--muted)}
+.vitem-right{display:flex;align-items:center;gap:16px;flex:none}
+.vsum{text-align:right}
+.vsum-val{font-size:16px;font-weight:700;color:var(--good);font-variant-numeric:tabular-nums}
+.vsum-lbl{font-size:11px;color:var(--muted)}
+.vrestore-btn{border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer;transition:all .15s ease}
+.vrestore-btn:hover{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.vempty{padding:28px 16px;text-align:center;color:var(--muted);background:var(--sunk);border-radius:14px;border:1px dashed var(--line)}
+.vempty-icon{font-size:36px;margin-bottom:8px;display:block}
+body.modern-ui .vstat-card{background:rgba(255,255,255,0.45);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.65);box-shadow:0 8px 24px rgba(0,0,0,0.04)}
+:root[data-theme="dark"] body.modern-ui .vstat-card{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.12)}
+body.modern-ui .vitem{background:rgba(255,255,255,0.4);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.6)}
+:root[data-theme="dark"] body.modern-ui .vitem{background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.1)}
 .rearly{grid-column:2/-1;display:flex;align-items:center;gap:10px;min-width:0;padding:2px 0}
 .rowwarn{grid-column:2/-1;font-size:13px;color:var(--bad);margin-top:-2px}
 .lbl{display:none}
@@ -987,6 +1015,7 @@ body.modern-ui .early-btn{background:rgba(255,255,255,0.4);border-color:rgba(255
     <button type="button" data-to="budgetCard">Бюджет</button>
     <button type="button" data-to="spendCard">Расходы</button>
     <button type="button" data-to="debtsCard">Долги</button>
+    <button type="button" data-to="victoriesCard">Победы 🏆</button>
     <button type="button" data-to="planCard">План</button>
   </nav>
 
@@ -1086,6 +1115,15 @@ body.modern-ui .early-btn{background:rgba(255,255,255,0.4);border-color:rgba(255
     </form>
   </section>
 
+  <section class="card victories-card" id="victoriesCard">
+    <div class="head">
+      <h2>Мои победы 🏆</h2>
+      <p>Закрытые и досрочно погашенные кредиты. Каждый закрытый долг освобождает бюджет и приближает финансовую свободу!</p>
+    </div>
+    <div class="victories-stats" id="victoriesStats"></div>
+    <div class="victories-list" id="victoriesList"></div>
+  </section>
+
   <section class="card" id="planCard">
     <div class="head">
       <h2>Как гасить</h2>
@@ -1155,7 +1193,7 @@ const MONTHS_FULL=['январь','февраль','март','апрель','м
 const uid=()=>Math.random().toString(36).slice(2,9);
 const pct=x=>(Math.round(+x*100)/100).toLocaleString('ru-RU');
 const rateFor=d=>{const a=d.contract&&d.contract.analysis;return a&&a.nominalRate!=null?a.nominalRate:n(d.rate)};
-const SAMPLE={sample:true,income:600000,expenses:340000,reserve:20000,extra:120000,method:'avalanche',debts:[
+const SAMPLE={sample:true,income:600000,expenses:340000,reserve:20000,extra:120000,method:'avalanche',archive:[],debts:[
   {id:uid(),name:'Банк А — потребкредит',type:'Потребкредит',bal:1200000,rate:32,min:58000,overdue:false},
   {id:uid(),name:'Банк Б — кредитная карта',type:'Кредитная карта',bal:450000,rate:38,min:25000,overdue:false},
   {id:uid(),name:'Магазин — рассрочка на телефон',type:'Рассрочка',bal:180000,rate:0,min:30000,overdue:false},
@@ -1219,8 +1257,133 @@ function simulate(method,extra,list){
 /* ---------- render ---------- */
 const GROUP_LABEL={'Потребкредит':'Потребкредиты','Кредитная карта':'Кредитные карты','Рассрочка':'Рассрочки','Микрозайм (МФО)':'Микрозаймы','Автокредит':'Автокредиты','Ипотека':'Ипотека','Долг частному лицу':'Долги частным лицам','Другое':'Другое'};
 const closedDebtGroups=new Set((()=>{try{return JSON.parse(localStorage.getItem('debt-plan-closed-groups')||'[]')}catch(e){return []}})());
+
+function triggerConfetti(){
+  const count = 40;
+  const container = document.createElement('div');
+  container.style.position = 'fixed';
+  container.style.inset = '0';
+  container.style.pointerEvents = 'none';
+  container.style.zIndex = '99999';
+  container.style.overflow = 'hidden';
+  document.body.appendChild(container);
+  const colors = ['#22c55e', '#16a34a', '#eab308', '#3b82f6', '#ec4899', '#a855f7'];
+  for(let i=0; i<count; i++){
+    const p = document.createElement('div');
+    const size = Math.random()*8 + 6;
+    const bg = colors[Math.floor(Math.random()*colors.length)];
+    const left = Math.random()*100;
+    p.style.position = 'absolute';
+    p.style.top = '-10px';
+    p.style.left = left + 'vw';
+    p.style.width = size + 'px';
+    p.style.height = (size * (Math.random() > 0.5 ? 1 : 1.8)) + 'px';
+    p.style.background = bg;
+    p.style.borderRadius = '2px';
+    p.style.opacity = '1';
+    p.style.transform = `rotate(${Math.random()*360}deg)`;
+    p.style.transition = `transform ${1.8 + Math.random()*1.2}s cubic-bezier(.2,.8,.2,1), top ${1.8 + Math.random()*1.2}s cubic-bezier(.2,.8,.2,1), opacity 0.5s ease 1.5s`;
+    container.appendChild(p);
+    setTimeout(()=>{
+      p.style.top = (60 + Math.random()*40) + 'vh';
+      p.style.transform = `translate(${(Math.random()-0.5)*180}px, 0) rotate(${Math.random()*720}deg)`;
+      p.style.opacity = '0';
+    }, 20);
+  }
+  setTimeout(()=>container.remove(), 3200);
+}
+
+
+function renderVictories(){
+  const statsBox = $('victoriesStats');
+  const listBox = $('victoriesList');
+  if(!statsBox || !listBox) return;
+  if(!Array.isArray(S.archive)) S.archive = [];
+  const arch = S.archive;
+  const count = arch.length;
+  const savedMonthly = arch.reduce((s,d)=>s+n(d.min), 0);
+  const totalRepaid = arch.reduce((s,d)=>s+n(d.closedBal || d.bal || d._prevBal), 0);
+
+  if(!count){
+    statsBox.innerHTML = '';
+    listBox.innerHTML = `<div class="vempty"><span class="vempty-icon">🏆</span><p><b>Пока нет закрытых долгов в архиве.</b><br><small>Когда вы полностью погасите кредит досрочно, нажмите кнопку «Закрыл досрочно» в списке долгов — он переместится сюда в вашу копилку побед!</small></p></div>`;
+    return;
+  }
+
+  statsBox.innerHTML = `
+    <div class="vstat-card">
+      <span class="vicon">🏆</span>
+      <span class="vval">${count} ${plural(count, 'долг', 'долга', 'долгов')}</span>
+      <span class="vlbl">Побед над долгами</span>
+    </div>
+    <div class="vstat-card">
+      <span class="vicon">💰</span>
+      <span class="vval">${fmt(totalRepaid)}</span>
+      <span class="vlbl">Сумма закрытых кредитов</span>
+    </div>
+    <div class="vstat-card">
+      <span class="vicon">⚡️</span>
+      <span class="vval">+${fmt(savedMonthly)}/мес</span>
+      <span class="vlbl">Освободилось в бюджете</span>
+    </div>
+  `;
+
+  listBox.innerHTML = arch.map((d, idx)=>`
+    <div class="vitem" data-id="${d.id}">
+      <div class="vitem-left">
+        <div class="vbadge">✓</div>
+        <div class="vmeta">
+          <span class="vname">${esc(d.name || d.type || 'Кредит')}</span>
+          <span class="vsub">${esc(d.type || 'Долг')} · ставка ${d.rate != null ? d.rate + '%' : '—'} · закрыт ${d.closedAt ? fdate(d.closedAt) : 'досрочно'}</span>
+        </div>
+      </div>
+      <div class="vitem-right">
+        <div class="vsum">
+          <div class="vsum-val">${fmt(n(d.closedBal || d.bal || d._prevBal))}</div>
+          <div class="vsum-lbl">был платёж ${fmt(n(d.min))}/мес</div>
+        </div>
+        <button class="vrestore-btn" type="button" data-rid="${d.id}" title="Вернуть долг из архива в активные долги">Вернуть из архива</button>
+      </div>
+    </div>
+  `).join('');
+
+  listBox.querySelectorAll('[data-rid]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const rid = btn.dataset.rid;
+      const idx = S.archive.findIndex(x=>x.id === rid);
+      if(idx >= 0){
+        const restored = S.archive.splice(idx, 1)[0];
+        restored.bal = restored.closedBal || restored._prevBal || (n(restored.min) > 0 ? restored.min * 10 : 100000);
+        delete restored.closedEarly;
+        delete restored.closedAt;
+        delete restored.closedBal;
+        if(!Array.isArray(S.debts)) S.debts = [];
+        S.debts.push(restored);
+        touched();
+        renderRows();
+        render();
+      }
+    });
+  });
+}
+
 function renderRows(){
   autoSyncAll();
+  if(!Array.isArray(S.archive)) S.archive = [];
+  // Migrate any previously closed debts in S.debts into S.archive
+  const closedInDebts = S.debts.filter(d => d.closedEarly || (n(d.bal) === 0 && d._prevBal));
+  if(closedInDebts.length){
+    closedInDebts.forEach(d => {
+      S.archive.unshift({
+        ...d,
+        closedBal: d.closedBal || d._prevBal || d.bal || 100000,
+        closedAt: d.closedAt || todayISO(),
+        closedEarly: true,
+        bal: 0
+      });
+    });
+    S.debts = S.debts.filter(d => !d.closedEarly && !(n(d.bal) === 0 && d._prevBal));
+  }
   const box=$('debtRows');box.innerHTML='';
   // one collapsible group per kind of debt, in the order of the «Вид» list
   const groups={};
@@ -1269,33 +1432,29 @@ function renderRows(){
       openPanels.delete(d.id);S.debts=S.debts.filter(x=>x!==d);touched();renderRows();
     });
     const rearly = row.querySelector('.rearly');
-    function renderEarlyBtn() {
-      const isZeroOrClosed = n(d.bal) === 0 || d.closedEarly;
-      row.classList.toggle('is-closed', !!isZeroOrClosed);
-      if (isZeroOrClosed) {
-        rearly.innerHTML = `<span class="early-badge"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg> Долг закрыт досрочно</span>` +
-          `<button class="early-undo" type="button">Вернуть к расчёту</button>`;
-        rearly.querySelector('.early-undo').addEventListener('click', () => {
-          d.bal = d._prevBal && n(d._prevBal) > 0 ? d._prevBal : (n(d.min) > 0 ? d.min * 10 : 100000);
-          delete d.closedEarly;
-          delete d._prevBal;
-          touched();
-          renderRows();
-          render();
-        });
-      } else {
-        rearly.innerHTML = `<button class="early-btn" type="button" title="Отметить долг полностью погашенным досрочно"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Закрыл досрочно</button>`;
-        rearly.querySelector('.early-btn').addEventListener('click', () => {
-          d._prevBal = d.bal;
-          d.bal = 0;
-          d.closedEarly = true;
-          touched();
-          renderRows();
-          render();
-        });
-      }
-    }
-    renderEarlyBtn();
+    rearly.innerHTML = `<button class="early-btn" type="button" title="Отметить долг полностью погашенным досрочно и отправить в архив"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Закрыл досрочно</button>`;
+    rearly.querySelector('.early-btn').addEventListener('click', () => {
+      if(!Array.isArray(S.archive)) S.archive = [];
+      const originalBal = n(d.bal) > 0 ? d.bal : (d._prevBal || n(d.min)*10 || 100000);
+      const archivedDebt = {
+        ...d,
+        closedBal: originalBal,
+        closedAt: todayISO(),
+        closedEarly: true,
+        bal: 0
+      };
+      // remove from active debts
+      S.debts = S.debts.filter(x => x.id !== d.id);
+      openPanels.delete(d.id);
+      // add to archive (most recent first)
+      S.archive.unshift(archivedDebt);
+      touched();
+      renderRows();
+      render();
+      triggerConfetti();
+      const vc = $('victoriesCard');
+      if(vc) vc.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    });
     groups[groupOf(d)].appendChild(row);
     row.querySelector('[data-k=type]').addEventListener('change',()=>keepFocus(()=>{renderRows();render()}));
     refreshRow(d,row);
@@ -1360,6 +1519,7 @@ function render(){
   $('alerts').innerHTML=al.map(a=>`<div class="alert">${a}</div>`).join('');
 
   renderTotals();
+  renderVictories();
   renderAdvice(res);
   renderSpending();
   renderFreedom();
@@ -1717,6 +1877,7 @@ function refreshRow(d,row){
       const prev=(a.schedule||[]).filter(r=>r.date<a.paidThrough).map(r=>r.date).pop();
       if(prev&&prev>t0)a.paidThrough=prev;else delete a.paidThrough;touched();renderRows();render()})}
   renderTotals();
+  renderVictories();
   renderPanel(d,row);
 }
 
@@ -2246,7 +2407,7 @@ $('lump').addEventListener('input',e=>{S.lump=e.target.value===''?'':parseFloat(
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{S.method=b.dataset.m;touched()}));
 $('addDebt').addEventListener('click',()=>{S.debts.push({id:uid(),name:'',type:TYPES[0],bal:'',rate:'',min:'',overdue:false});touched();renderRows();
   const last=S.debts[S.debts.length-1];const el=$('n_'+last.id);el&&el.focus()});
-$('clearSample').addEventListener('click',()=>{S={sample:false,income:'',incomes:[],expenses:'',expItems:[],subs:[],reserve:'',extra:0,method:S.method,debts:[]};fillTop();renderRows();touched()});
+$('clearSample').addEventListener('click',()=>{S={sample:false,income:'',incomes:[],expenses:'',expItems:[],subs:[],reserve:'',extra:0,method:S.method,debts:[],archive:[]};fillTop();renderRows();touched()});
 const editItems=new Set();
 const PEN_SVG='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.2 2.3l2.5 2.5-8 8-3.2.7.7-3.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9.6 3.9l2.5 2.5" stroke="currentColor" stroke-width="1.5"/></svg>';
 function renderItems(kind){
@@ -2392,7 +2553,7 @@ async function doSave(){
 function applyLoaded(data){
   if(!data||!Array.isArray(data.debts))return false;
   data=JSON.parse(JSON.stringify(data)); // stored snapshots are read-only; work on an editable copy
-  S=Object.assign({income:'',incomes:[],expenses:'',expItems:[],subs:[],reserve:'',extra:0,method:'avalanche',debts:[]},data);
+  S=Object.assign({income:'',incomes:[],expenses:'',expItems:[],subs:[],reserve:'',extra:0,method:'avalanche',debts:[],archive:[]},data);
   S.debts.forEach(d=>{if(!d.id)d.id=uid()});
   return true;
 }
