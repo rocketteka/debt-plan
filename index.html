@@ -443,55 +443,106 @@ details.sched summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size
 @media (max-width:420px){.summary{grid-template-columns:1fr}.summary>div{border-right:0;border-bottom:1px solid var(--line)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-/* ===== PRE-AUTH QUIZ ===== */
-.auth-overlay{overflow-y:auto;align-items:flex-start!important;padding:5vh 0}
-.qz-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px 32px 32px;max-width:540px;width:92%;margin:auto;box-shadow:0 10px 40px rgba(0,0,0,.06)}
-.qz-top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
-.qz-back{border:0;background:var(--sunk);color:var(--fg);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;flex:none}
+/* ===== PRE-AUTH ONBOARDING (mobile-app style) ===== */
+.auth-overlay{padding:0;align-items:stretch!important;justify-content:center;overflow:hidden}
+.qz-card{position:relative;width:100%;max-width:480px;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--surface);overflow:hidden;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 22px calc(env(safe-area-inset-bottom,0px) + 18px);box-sizing:border-box}
+@media (min-width:600px){
+  .auth-overlay{align-items:center!important;background:radial-gradient(circle at 20% 10%,var(--accent-soft),transparent 55%),var(--bg)}
+  .qz-card{height:min(860px,94vh);border-radius:36px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.14);padding:18px 28px 24px}
+}
+.qz-top{display:flex;align-items:center;gap:12px;min-height:40px;flex:none}
+.qz-top[hidden]{display:flex!important;visibility:hidden}
+.qz-back{border:0;background:var(--sunk);color:var(--fg);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:18px;flex:none}
+.qz-back[hidden]{display:block!important;visibility:hidden}
 .qz-bar{flex:1;height:6px;background:var(--sunk);border-radius:6px;overflow:hidden}
-.qz-bar i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .35s}
-.qz-count{font-size:12px;color:var(--muted);min-width:38px;text-align:right}
-.qz-step{animation:ob-in .35s ease}
-.qz-emoji{font-size:44px;line-height:1;margin-bottom:12px}
-.qz-step h2{font-family:var(--display);font-size:22px;line-height:1.3;margin:0 0 8px}
-.qz-step .qz-sub{color:var(--muted);margin:0 0 20px;font-size:15px;line-height:1.5}
-.qz-chips{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
-.qz-chip{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:14px;padding:13px 16px;font:inherit;font-size:15px;cursor:pointer;transition:border-color .15s,background .15s}
-.qz-chip:hover{border-color:var(--accent)}
+.qz-bar[hidden]{display:block!important;visibility:hidden}
+.qz-bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:6px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.qz-skip{border:0;background:none;color:var(--muted);font:inherit;font-size:15px;cursor:pointer;padding:8px 4px;flex:none}
+.qz-skip[hidden]{display:block!important;visibility:hidden}
+#qzBody{flex:1;display:flex;min-height:0;position:relative}
+.qz-step{flex:1;display:flex;flex-direction:column;min-height:0;width:100%}
+.qz-step.fwd{animation:qz-r .38s cubic-bezier(.2,.8,.2,1)}
+.qz-step.bwd{animation:qz-l .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes qz-r{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:none}}
+@keyframes qz-l{from{opacity:0;transform:translateX(-48px)}to{opacity:1;transform:none}}
+.qz-main{flex:1;overflow-y:auto;min-height:0;padding:18px 2px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.qz-main::-webkit-scrollbar{display:none}
+.qz-foot{flex:none;padding-top:12px;display:flex;flex-direction:column;align-items:stretch;gap:4px}
+.qz-step h2{font-family:var(--display);font-size:24px;line-height:1.28;margin:0 0 10px;letter-spacing:-.01em}
+.qz-sub{color:var(--muted);margin:0 0 22px;font-size:15.5px;line-height:1.5}
+.qz-btn{width:100%;border:0;border-radius:16px;padding:17px;font:inherit;font-size:16.5px;font-weight:600;background:var(--accent);color:var(--accent-ink);cursor:pointer;transition:transform .1s,opacity .2s}
+.qz-btn:active{transform:scale(.98)}
+.qz-btn:disabled{opacity:.35;cursor:default;transform:none}
+.qz-link{display:block;margin:10px auto 0;background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;font-size:14.5px;padding:6px}
+.qz-link b{color:var(--accent)}
+/* intro slides */
+.qz-intro{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;min-height:100%}
+.qz-ill{position:relative;width:min(240px,62vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--surface),var(--accent-soft) 70%);display:grid;place-items:center;margin:8px auto 34px;font-size:min(96px,24vw)}
+.qz-ill .fl{position:absolute;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:7px 11px;font-size:12.5px;font-weight:600;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.08);animation:qz-float 3.5s ease-in-out infinite;color:var(--fg)}
+.qz-ill .fl.a{top:10%;left:-14%}.qz-ill .fl.b{bottom:12%;right:-16%;animation-delay:-1.7s}
+.qz-ill .fl.good{color:var(--accent)}.qz-ill .fl.bad{color:#C0492F}
+@keyframes qz-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.qz-intro h2{font-size:26px}
+.qz-intro .qz-sub{max-width:32ch;margin-left:auto;margin-right:auto}
+.qz-dots{display:flex;gap:7px;justify-content:center;margin:0 0 18px}
+.qz-dots i{width:8px;height:8px;border-radius:8px;background:var(--line);transition:width .3s,background .3s}
+.qz-dots i.on{width:24px;background:var(--accent)}
+/* options */
+.qz-chips{display:flex;flex-direction:column;gap:10px}
+.qz-chips.grid{display:grid;grid-template-columns:1fr 1fr}
+.qz-chip{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:16px;padding:15px 16px;font:inherit;font-size:15px;line-height:1.3;cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
+.qz-chip:active{transform:scale(.98)}
 .qz-chip.on{border-color:var(--accent);background:var(--accent-soft)}
-.qz-chip .ic{font-size:20px;flex:none}
-.qz-chip .ck{margin-left:auto;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line);flex:none;display:grid;place-items:center;font-size:13px;color:var(--accent-ink)}
-.qz-chip.on .ck{background:var(--accent);border-color:var(--accent)}
-.qz-field{display:block;margin-bottom:16px}
-.qz-field span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
-.qz-field input{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font:inherit;font-size:17px;background:var(--surface);color:var(--fg)}
-.qz-field input:focus{outline:none;border-color:var(--accent)}
-.qz-field small{display:block;font-size:12px;color:var(--muted);margin-top:5px}
-.qz-btn{width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-size:16px;font-weight:600;background:var(--accent);color:var(--accent-ink);cursor:pointer;transition:opacity .15s}
-.qz-btn:disabled{opacity:.4;cursor:default}
-.qz-link{display:block;margin:14px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;font-size:14px}
-.qz-hint{background:var(--sunk);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--muted);margin:-4px 0 18px;line-height:1.5}
-.qz-big{font-family:var(--display);font-size:34px;color:var(--accent);margin:4px 0 2px;line-height:1.2}
+.qz-chip .ic{font-size:22px;flex:none}
+.qz-chip .ck{margin-left:auto;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:grid;place-items:center;font-size:12px;color:transparent;transition:all .15s}
+.qz-chip.on .ck{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.qz-chips.grid .qz-chip{flex-direction:column;align-items:flex-start;gap:8px;padding:14px;position:relative;min-height:92px}
+.qz-chips.grid .qz-chip .ck{position:absolute;top:10px;right:10px}
+.qz-chips.grid .qz-chip .ic{font-size:26px}
+/* fields */
+.qz-emoji{font-size:48px;line-height:1;margin-bottom:14px}
+.qz-field{display:block;margin-bottom:18px}
+.qz-field span{display:block;font-size:13.5px;color:var(--muted);margin-bottom:7px}
+.qz-field input{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:14px;padding:15px 16px;font:inherit;font-size:19px;font-weight:600;background:var(--sunk);color:var(--fg);transition:border-color .15s,background .15s}
+.qz-field input:focus{outline:none;border-color:var(--accent);background:var(--surface)}
+.qz-field input::placeholder{font-weight:400;color:var(--muted);opacity:.6}
+.qz-field small{display:block;font-size:12.5px;color:var(--muted);margin-top:6px}
+.qz-hint{background:var(--accent-soft);border-radius:14px;padding:13px 15px;font-size:14px;line-height:1.5;margin:0 0 18px}
+/* calculating */
+.qz-calc{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:100%}
+.qz-ring{width:120px;height:120px;border-radius:50%;border:8px solid var(--sunk);border-top-color:var(--accent);animation:qz-spin 1s linear infinite;margin-bottom:30px}
+@keyframes qz-spin{to{transform:rotate(360deg)}}
+.qz-calc ul{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-direction:column;gap:10px;text-align:left}
+.qz-calc li{font-size:15px;color:var(--muted);opacity:.35;transition:opacity .3s,color .3s}
+.qz-calc li.on{opacity:1;color:var(--fg)}
+.qz-calc li.on:before{content:'✓ ';color:var(--accent);font-weight:700}
+/* result */
+.qz-big{font-family:var(--display);font-size:36px;color:var(--accent);margin:2px 0 6px;line-height:1.15}
 .qz-res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
-.qz-res>div{background:var(--sunk);border-radius:14px;padding:14px}
+.qz-res>div{background:var(--sunk);border-radius:16px;padding:14px}
 .qz-res b{display:block;font-size:17px;margin-top:4px}
 .qz-res small{color:var(--muted);font-size:12px}
 .qz-res .bad b{color:#C0492F}
 .qz-res .good{background:var(--accent-soft)}
 .qz-range{width:100%;accent-color:var(--accent);margin:6px 0 2px}
-.qz-list{margin:0 0 20px;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
-.qz-list li{font-size:14px;line-height:1.45;padding-left:26px;position:relative}
+.qz-list{margin:0 0 8px;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.qz-list li{font-size:14.5px;line-height:1.45;padding-left:28px;position:relative}
 .qz-list li:before{content:'✓';position:absolute;left:4px;color:var(--accent);font-weight:700}
-.qz-warn{background:#FCEBE6;color:#8A2F1C;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:16px;line-height:1.45}
+.qz-warn{background:#FCEBE6;color:#8A2F1C;border-radius:14px;padding:13px 15px;font-size:14px;margin-bottom:16px;line-height:1.45}
 :root[data-theme="dark"] .qz-warn{background:#3A1F18;color:#F2B8A8}
-.qz-auth{display:none;flex-direction:column;align-items:center;gap:6px;margin-top:6px}
+/* auth block (moved into the current screen) */
+.qz-auth{display:none;flex-direction:column;align-items:stretch;gap:2px}
 .qz-step .qz-auth{display:flex}
-.qz-auth .g-signin-btn{width:100%;justify-content:center;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.qz-auth .g-signin-btn svg{background:#fff;border-radius:50%;padding:3px;width:24px;height:24px;box-sizing:border-box}
-.qz-note{font-size:12px;color:var(--muted);text-align:center;margin:6px 0 0}
-.qz-err{font-size:13px;color:#d33;margin:4px 0 0;min-height:1em;text-align:center}
-.qz-wait{text-align:center;color:var(--muted);padding:40px 0}
-@media (max-width:480px){.qz-card{padding:22px 18px 24px}.qz-step h2{font-size:19px}.qz-big{font-size:28px}}
+.qz-auth .g-signin-btn{width:100%;justify-content:center;background:var(--accent);color:var(--accent-ink);border:0;border-radius:16px;padding:15px;font-size:16px}
+.qz-auth .g-signin-btn svg{background:#fff;border-radius:50%;padding:3px;width:26px;height:26px;box-sizing:border-box}
+.qz-note{font-size:12px;color:var(--muted);text-align:center;margin:8px 0 0}
+.qz-err{font-size:13px;color:#d33;margin:2px 0 0;text-align:center}
+.qz-err:empty{display:none}
+.qz-auth .qz-link{margin-top:2px}
+.qz-wait{margin:auto;color:var(--muted)}
+.qz-login{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:100%}
+@media (max-width:380px){.qz-step h2{font-size:21px}.qz-big{font-size:30px}.qz-chips.grid .qz-chip{min-height:80px;font-size:14px}}
 
 /* ===== AUTH OVERLAY ===== */
 .auth-overlay{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .4s}
@@ -548,10 +599,10 @@ details.sched summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size
 <!-- Auth overlay -->
 <div class="auth-overlay" id="authOverlay">
   <div class="qz-card">
-    <div class="qz-top" id="qzTop" hidden>
+    <div class="qz-top" id="qzTop">
       <button type="button" class="qz-back" id="qzBack" aria-label="Назад">←</button>
-      <div class="qz-bar"><i id="qzBar"></i></div>
-      <span class="qz-count" id="qzCount"></span>
+      <div class="qz-bar" id="qzBarWrap"><i id="qzBar"></i></div>
+      <button type="button" class="qz-skip" id="qzSkip">Пропустить</button>
     </div>
     <div id="qzBody"><div class="qz-wait">Загрузка…</div></div>
   </div>
@@ -2063,8 +2114,13 @@ async function importInbox(u){
 setInterval(()=>{if(loaded&&!saveT&&!saving&&autoSyncAll()){keepFocus(()=>{renderRows();render()})}},60000);
 let rT;window.addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(render,150)});
 
-/* ===== PRE-AUTH QUIZ (воронка до входа) ===== */
-const QZ_KEY = 'debt-plan-quiz';
+/* ===== PRE-AUTH ONBOARDING (воронка до входа, в стиле мобильного приложения) ===== */
+const QZ_KEY = 'debt-plan-quiz2';
+const QZ_INTRO = [
+  { ill: '📊', fa: ['bad', '−37 000 ₸ проценты'], fb: ['good', '4 долга · 1 экран'], title: 'Все долги в одном месте', text: 'Кредиты, карты, рассрочки и микрозаймы — общий остаток, платежи и даты перед глазами.' },
+  { ill: '🎯', fa: ['good', 'Сначала — самый дорогой'], fb: ['', '«Лавина» или «Снежный ком»'], title: 'Умный план погашения', text: 'Подскажем, какой долг гасить первым, чтобы меньше переплачивать банкам.' },
+  { ill: '🕊️', fa: ['good', 'Свобода: через 8 мес'], fb: ['good', 'Экономия 559 000 ₸'], title: 'Ваша дата свободы', text: 'Ответьте на 5 вопросов — и узнайте, когда закроете последний кредит.' }
+];
 const QZ_PAINS = [
   ['😵', 'Не понимаю, сколько всего должен'],
   ['📈', 'Проценты съедают весь доход'],
@@ -2081,86 +2137,96 @@ const QZ_TYPES = [
 const QZ_TIPS = {
   0: 'Все долги в одном месте: общий остаток, платежи и переплата видны сразу',
   1: 'Покажем самый дорогой долг и сколько сэкономит каждый досрочный платёж',
-  2: 'График платежей с напоминанием, сколько дней осталось до следующего',
+  2: 'График платежей и сколько дней осталось до следующего',
   3: 'Бюджет и аналитика расходов: найдём, где освободить деньги',
   4: 'План «Свобода» — закрываем долги без новых кредитов',
   5: 'Стратегии «лавина» и «снежный ком» — выберете самую быструю'
 };
-let Q = (() => { try { return JSON.parse(localStorage.getItem(QZ_KEY) || 'null') } catch (e) { return null } })()
-  || { step: 0, pains: [], types: [], debts: {}, income: '', expenses: '', extra: null };
-let qzStarted = false;
+const qzBlank = () => ({ step: 0, pains: [], types: [], debts: {}, income: '', expenses: '', extra: null });
+let Q = (() => { try { return JSON.parse(localStorage.getItem(QZ_KEY) || 'null') } catch (e) { return null } })() || qzBlank();
+let qzStarted = false, qzDir = 'fwd', qzLogin = false, qzCalcT = null;
 const qzSave = () => { try { localStorage.setItem(QZ_KEY, JSON.stringify(Q)) } catch (e) {} };
 const qzNum = v => { const x = parseFloat(String(v).replace(/[^\d.,]/g, '').replace(',', '.')); return isFinite(x) && x > 0 ? x : 0 };
 const qzEsc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-// steps: welcome, pains, types, one per type, budget, result
-function qzSteps() { return ['welcome', 'pains', 'types', ...Q.types.map(t => 'debt:' + t), 'budget', 'result'] }
+function qzSteps() { return ['intro0', 'intro1', 'intro2', 'pains', 'types', ...Q.types.map(t => 'debt:' + t), 'budget', 'calc', 'result'] }
 function qzDebtList() {
   return Q.types.map(t => {
     const d = Q.debts[t] || {}; const def = (QZ_TYPES.find(x => x[1] === t) || [0, 0, 20])[2];
-    return { id: 'q' + t, name: t, type: t, bal: qzNum(d.bal), rate: d.rate === '' || d.rate == null ? def : +d.rate || 0, min: qzNum(d.min), overdue: false };
+    return { id: 'q' + t, name: t, type: t, bal: qzNum(d.bal), rate: d.rate === '' || d.rate == null ? def : +String(d.rate).replace(',', '.') || 0, min: qzNum(d.min), overdue: false };
   }).filter(d => d.bal > 0);
 }
 function qzFree() { return qzNum(Q.income) - qzNum(Q.expenses) - qzDebtList().reduce((a, d) => a + d.min, 0) }
+function qzGo(delta) {
+  const steps = qzSteps(); let i = Q.step + delta;
+  if (delta < 0 && steps[i] === 'calc') i--;          // never go back into the loader
+  Q.step = Math.max(0, Math.min(steps.length - 1, i));
+  qzDir = delta < 0 ? 'bwd' : 'fwd'; qzRender();
+}
+const screen = (main, foot, cls) => `<div class="qz-step ${qzDir}"><div class="qz-main">${cls ? `<div class="${cls}">${main}</div>` : main}</div><div class="qz-foot">${foot}</div></div>`;
 
 function qzRender() {
-  qzStarted = true;
+  qzStarted = true; clearTimeout(qzCalcT);
   const steps = qzSteps();
   if (Q.step >= steps.length) Q.step = steps.length - 1;
-  const key = steps[Q.step];
-  const body = $('qzBody');
-  const top = $('qzTop');
-  top.hidden = key === 'welcome';
-  $('qzBar').style.width = Math.round(Q.step / (steps.length - 1) * 100) + '%';
-  $('qzCount').textContent = Q.step + '/' + (steps.length - 1);
-  // park the auth block back in the overlay before re-rendering
-  $('authOverlay').appendChild($('authBlock'));
+  const key = qzLogin ? 'login' : steps[Q.step];
+  const intro = key.startsWith('intro'), quizFirst = steps.indexOf('pains');
+  $('authOverlay').appendChild($('authBlock')); // park before re-render
+  // top bar
+  $('qzTop').hidden = key === 'calc';
+  $('qzBack').hidden = key === 'intro0';
+  $('qzBarWrap').hidden = intro || key === 'login';
+  $('qzSkip').hidden = !intro || key === 'intro2';
+  const total = steps.length - 1 - quizFirst;
+  $('qzBar').style.width = Math.max(4, Math.round((Q.step - quizFirst) / total * 100)) + '%';
   let h = '';
-  if (key === 'welcome') {
-    h = `<div class="qz-step" style="text-align:center">
-      <div class="qz-emoji">💰</div>
-      <h2>Узнайте, когда вы освободитесь от долгов</h2>
-      <p class="qz-sub">Ответьте на несколько вопросов — это займёт 2 минуты. В конце покажем дату, когда вы закроете все кредиты, и как сделать это быстрее.</p>
-      <button class="qz-btn" type="button" data-next>Начать расчёт</button>
-      <button class="qz-link" type="button" id="qzHaveAcc">У меня уже есть аккаунт — войти</button>
-      <div id="qzLoginSlot"></div>
-    </div>`;
+  if (intro) {
+    const k = +key.slice(5), sl = QZ_INTRO[k];
+    h = screen(`<div class="qz-ill">${sl.ill}<span class="fl a ${sl.fa[0]}">${sl.fa[1]}</span><span class="fl b ${sl.fb[0]}">${sl.fb[1]}</span></div>
+        <h2>${sl.title}</h2><p class="qz-sub">${sl.text}</p>`,
+      `<div class="qz-dots">${QZ_INTRO.map((_, i) => `<i class="${i === k ? 'on' : ''}"></i>`).join('')}</div>
+       <button class="qz-btn" type="button" data-next>${k === 2 ? 'Рассчитать мой план' : 'Далее'}</button>
+       ${k === 0 ? `<button class="qz-link" type="button" id="qzHaveAcc">Уже есть аккаунт? <b>Войти</b></button>` : ''}`, 'qz-intro');
+  } else if (key === 'login') {
+    h = screen(`<div class="qz-ill" style="width:min(180px,48vw)">💰</div><h2>С возвращением!</h2><p class="qz-sub">Войдите, чтобы открыть свой план закрытия долгов на любом устройстве.</p>`,
+      `<div id="qzAuthSlot"></div>`, 'qz-login');
   } else if (key === 'pains') {
-    h = `<div class="qz-step"><h2>Что беспокоит вас больше всего?</h2>
-      <p class="qz-sub">Можно выбрать несколько — подстроим план под вашу ситуацию.</p>
-      <div class="qz-chips">${QZ_PAINS.map((p, i) => `<button type="button" class="qz-chip${Q.pains.includes(i) ? ' on' : ''}" data-pain="${i}"><span class="ic">${p[0]}</span>${p[1]}<span class="ck">✓</span></button>`).join('')}</div>
-      <button class="qz-btn" type="button" data-next ${Q.pains.length ? '' : 'disabled'}>Дальше</button></div>`;
+    h = screen(`<h2>Что беспокоит вас больше всего?</h2><p class="qz-sub">Можно выбрать несколько — подстроим план под вашу ситуацию.</p>
+      <div class="qz-chips">${QZ_PAINS.map((p, i) => `<button type="button" class="qz-chip${Q.pains.includes(i) ? ' on' : ''}" data-pain="${i}"><span class="ic">${p[0]}</span><span>${p[1]}</span><span class="ck">✓</span></button>`).join('')}</div>`,
+      `<button class="qz-btn" type="button" data-next ${Q.pains.length ? '' : 'disabled'}>Дальше</button>`);
   } else if (key === 'types') {
-    h = `<div class="qz-step"><h2>Какие у вас есть долги?</h2>
-      <p class="qz-sub">Отметьте все виды — дальше по каждому спросим остаток и платёж.</p>
-      <div class="qz-chips">${QZ_TYPES.map(t => `<button type="button" class="qz-chip${Q.types.includes(t[1]) ? ' on' : ''}" data-type="${qzEsc(t[1])}"><span class="ic">${t[0]}</span>${t[1]}<span class="ck">✓</span></button>`).join('')}</div>
-      <button class="qz-btn" type="button" data-next ${Q.types.length ? '' : 'disabled'}>Дальше</button></div>`;
+    h = screen(`<h2>Какие у вас есть долги?</h2><p class="qz-sub">Отметьте все виды — дальше по каждому спросим остаток и платёж.</p>
+      <div class="qz-chips grid">${QZ_TYPES.map(t => `<button type="button" class="qz-chip${Q.types.includes(t[1]) ? ' on' : ''}" data-type="${qzEsc(t[1])}"><span class="ic">${t[0]}</span><span>${t[1]}</span><span class="ck">✓</span></button>`).join('')}</div>`,
+      `<button class="qz-btn" type="button" data-next ${Q.types.length ? '' : 'disabled'}>Дальше</button>`);
   } else if (key.startsWith('debt:')) {
     const t = key.slice(5); const ti = QZ_TYPES.find(x => x[1] === t) || ['📄', t, 20];
     const d = Q.debts[t] || (Q.debts[t] = { bal: '', min: '', rate: '' });
-    h = `<div class="qz-step"><div class="qz-emoji">${ti[0]}</div><h2>${qzEsc(t)}</h2>
-      <p class="qz-sub">Если таких долгов несколько — сложите суммы. Точность не важна, примерно тоже подойдёт.</p>
-      <label class="qz-field"><span>Сколько осталось выплатить, ₸</span><input inputmode="numeric" data-f="bal" value="${qzEsc(d.bal)}" placeholder="например, 1 200 000"></label>
-      <label class="qz-field"><span>Ежемесячный платёж, ₸</span><input inputmode="numeric" data-f="min" value="${qzEsc(d.min)}" placeholder="например, 58 000"></label>
-      <label class="qz-field"><span>Ставка, % годовых</span><input inputmode="decimal" data-f="rate" value="${qzEsc(d.rate)}" placeholder="${ti[2]}"><small>Не знаете — оставьте пустым, возьмём типичную: ${ti[2]}%</small></label>
-      <button class="qz-btn" type="button" data-next>Дальше</button></div>`;
+    h = screen(`<div class="qz-emoji">${ti[0]}</div><h2>${qzEsc(t)}</h2>
+      <p class="qz-sub">Если таких долгов несколько — сложите суммы. Можно примерно.</p>
+      <label class="qz-field"><span>Сколько осталось выплатить, ₸</span><input inputmode="numeric" data-f="bal" value="${qzEsc(d.bal)}" placeholder="1 200 000"></label>
+      <label class="qz-field"><span>Платёж в месяц, ₸</span><input inputmode="numeric" data-f="min" value="${qzEsc(d.min)}" placeholder="58 000"></label>
+      <label class="qz-field"><span>Ставка, % годовых</span><input inputmode="decimal" data-f="rate" value="${qzEsc(d.rate)}" placeholder="${ti[2]}"><small>Не знаете — оставьте пустым, возьмём типичную: ${ti[2]}%</small></label>`,
+      `<button class="qz-btn" type="button" data-next>Дальше</button>`);
   } else if (key === 'budget') {
-    h = `<div class="qz-step"><div class="qz-emoji">👛</div><h2>Ваш бюджет в месяц</h2>
-      <p class="qz-sub">Нужно, чтобы понять, сколько денег можно направить на досрочное погашение.</p>
-      <label class="qz-field"><span>Доход в месяц, ₸</span><input inputmode="numeric" data-q="income" value="${qzEsc(Q.income)}" placeholder="например, 600 000"></label>
-      <label class="qz-field"><span>Обязательные расходы (без платежей по долгам), ₸</span><input inputmode="numeric" data-q="expenses" value="${qzEsc(Q.expenses)}" placeholder="например, 300 000"><small>Аренда, еда, транспорт, коммуналка, связь</small></label>
-      <button class="qz-btn" type="button" data-next>Рассчитать дату свободы</button></div>`;
+    h = screen(`<div class="qz-emoji">👛</div><h2>Ваш бюджет в месяц</h2>
+      <p class="qz-sub">Поймём, сколько денег можно направить на досрочное погашение.</p>
+      <label class="qz-field"><span>Доход в месяц, ₸</span><input inputmode="numeric" data-q="income" value="${qzEsc(Q.income)}" placeholder="600 000"></label>
+      <label class="qz-field"><span>Обязательные расходы, ₸</span><input inputmode="numeric" data-q="expenses" value="${qzEsc(Q.expenses)}" placeholder="300 000"><small>Аренда, еда, транспорт, коммуналка — без платежей по долгам</small></label>`,
+      `<button class="qz-btn" type="button" data-next>Рассчитать дату свободы</button>`);
+  } else if (key === 'calc') {
+    h = screen(`<div class="qz-ring"></div><h2>Считаем ваш план…</h2>
+      <ul id="qzCalcList"><li>Анализируем ставки и платежи</li><li>Сравниваем стратегии погашения</li><li>Ищем, где сэкономить на процентах</li><li>Определяем дату свободы</li></ul>`, '', 'qz-calc');
   } else if (key === 'result') {
     h = qzResultHtml();
   }
-  body.innerHTML = h;
+  $('qzBody').innerHTML = h;
   qzBind(key);
   qzSave();
 }
 
 function qzResultHtml() {
   const list = qzDebtList();
-  if (!list.length) return `<div class="qz-step"><h2>Не хватает данных</h2><p class="qz-sub">Укажите остаток хотя бы по одному долгу.</p><button class="qz-btn" type="button" id="qzRestart">Заполнить заново</button></div>`;
+  if (!list.length) return screen(`<h2>Не хватает данных</h2><p class="qz-sub">Укажите остаток хотя бы по одному долгу.</p>`, `<button class="qz-btn" type="button" id="qzRestart">Заполнить заново</button>`);
   const total = list.reduce((a, d) => a + d.bal, 0);
   const mins = list.reduce((a, d) => a + d.min, 0);
   const free = qzFree();
@@ -2168,66 +2234,95 @@ function qzResultHtml() {
   if (Q.extra == null || Q.extra > maxExtra) Q.extra = Math.floor(maxExtra * 0.8 / 1000) * 1000;
   const base = simulate('min', 0, list.map(d => ({ ...d })));
   const plan = simulate('avalanche', Q.extra, list.map(d => ({ ...d })));
-  const when = r => r.months == null ? 'никогда' : monthLabel(r.months, true);
   const faster = base.months != null && plan.months != null ? base.months - plan.months : null;
   const save = base.months != null && plan.months != null ? Math.max(0, base.interest - plan.interest) : null;
-  const tips = Q.pains.map(i => QZ_TIPS[i]).filter(Boolean);
-  if (!tips.length) tips.push(QZ_TIPS[0]);
-  return `<div class="qz-step">
-    <p class="qz-sub" style="margin-bottom:4px">${plan.months != null ? 'Вы можете освободиться от долгов через' : 'При текущих платежах'}</p>
+  const tips = Q.pains.map(i => QZ_TIPS[i]).filter(Boolean); if (!tips.length) tips.push(QZ_TIPS[0]);
+  return screen(`
+    <p class="qz-sub" style="margin-bottom:2px">${plan.months != null ? '🎉 Вы можете освободиться от долгов через' : 'При текущих платежах'}</p>
     <div class="qz-big">${plan.months != null ? dur(plan.months) : 'долг не уменьшается'}</div>
-    <p class="qz-sub">${plan.months != null ? `Дата свободы — <b>${when(plan)}</b>. Без новых кредитов.` : 'Платежи не покрывают проценты: нужен план, иначе долг будет только расти.'}</p>
-    ${free < 0 ? `<div class="qz-warn">Платежи по долгам больше, чем остаётся после расходов (не хватает ${fmt(-free)} в месяц). В приложении поможем найти, что сократить, и какой долг закрыть первым.</div>` : ''}
+    <p class="qz-sub" style="margin-bottom:0">${plan.months != null ? `Дата свободы — <b>${monthLabel(plan.months, true)}</b>. Без новых кредитов.` : 'Платежи не покрывают проценты: нужен план, иначе долг будет только расти.'}</p>
     <div class="qz-res">
       <div><small>Всего долгов</small><b>${fmt(total)}</b></div>
       <div><small>Платежи в месяц</small><b>${fmt(mins)}</b></div>
-      <div class="bad"><small>Только минимальные платежи</small><b>${base.months != null ? dur(base.months) : 'долг растёт'}</b>${base.months != null ? `<small>переплата ${fmt(base.interest)}</small>` : ''}</div>
+      <div class="bad"><small>Только минимум</small><b>${base.months != null ? dur(base.months) : 'долг растёт'}</b>${base.months != null ? `<small>переплата ${fmt(base.interest)}</small>` : ''}</div>
       <div class="good"><small>По нашему плану</small><b>${plan.months != null ? dur(plan.months) : '—'}</b>${plan.months != null ? `<small>переплата ${fmt(plan.interest)}</small>` : ''}</div>
     </div>
+    ${free < 0 ? `<div class="qz-warn">Платежи больше, чем остаётся после расходов: не хватает ${fmt(-free)} в месяц. В приложении поможем найти, что сократить и какой долг закрыть первым.</div>` : ''}
     ${maxExtra > 0 ? `<label class="qz-field"><span>Добавлять к платежам сверху: <b id="qzExtraV">${fmt(Q.extra)}</b> в месяц</span>
       <input type="range" class="qz-range" id="qzExtra" min="0" max="${maxExtra}" step="1000" value="${Q.extra}">
       <small>Свободно после расходов и платежей: ${fmt(free)}</small></label>` : ''}
-    ${faster > 0 ? `<div class="qz-hint" style="margin-top:0">🎯 Это на <b>${dur(faster)}</b> быстрее${save > 0 ? ` и экономия <b>${fmt(save)}</b> на процентах` : ''}.</div>` : ''}
-    <div id="qzAuthSlot"></div>
-    <p style="font-weight:600;margin:22px 0 10px">В приложении для вас:</p>
+    ${faster > 0 ? `<div class="qz-hint">🎯 Это на <b>${dur(faster)}</b> быстрее${save > 0 ? ` и <b>${fmt(save)}</b> экономии на процентах` : ''}.</div>` : ''}
+    <p style="font-weight:600;margin:4px 0 10px">В приложении для вас:</p>
     <ul class="qz-list">${tips.map(t => `<li>${t}</li>`).join('')}</ul>
-    <button class="qz-link" type="button" id="qzRestart">Пройти расчёт заново</button>
-  </div>`;
+    <button class="qz-link" type="button" id="qzRestart">Пройти расчёт заново</button>`,
+    `<div id="qzAuthSlot"></div>`);
 }
 
 function qzBind(key) {
   const body = $('qzBody');
-  body.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => { Q.step++; qzRender(); window.scrollTo(0, 0); $('authOverlay').scrollTop = 0 }));
+  const nextBtn = body.querySelector('[data-next]');
+  if (nextBtn) nextBtn.addEventListener('click', () => qzGo(1));
   body.querySelectorAll('[data-pain]').forEach(b => b.addEventListener('click', () => {
-    const i = +b.dataset.pain; Q.pains = Q.pains.includes(i) ? Q.pains.filter(x => x !== i) : [...Q.pains, i]; qzRender();
+    const i = +b.dataset.pain; Q.pains = Q.pains.includes(i) ? Q.pains.filter(x => x !== i) : [...Q.pains, i];
+    b.classList.toggle('on'); nextBtn.disabled = !Q.pains.length; qzSave();
   }));
   body.querySelectorAll('[data-type]').forEach(b => b.addEventListener('click', () => {
     const t = b.dataset.type; Q.types = Q.types.includes(t) ? Q.types.filter(x => x !== t) : [...Q.types, t];
-    Q.types.sort((a, c) => QZ_TYPES.findIndex(x => x[1] === a) - QZ_TYPES.findIndex(x => x[1] === c)); qzRender();
+    Q.types.sort((a, c) => QZ_TYPES.findIndex(x => x[1] === a) - QZ_TYPES.findIndex(x => x[1] === c));
+    b.classList.toggle('on'); nextBtn.disabled = !Q.types.length; qzSave();
   }));
-  const fmtIn = inp => { const raw = inp.value.replace(/\D/g, ''); inp.value = raw ? (+raw).toLocaleString('ru-RU').replace(/,/g, ' ') : ''; };
-  body.querySelectorAll('input[data-f]').forEach(inp => inp.addEventListener('input', () => {
-    if (inp.dataset.f !== 'rate') fmtIn(inp);
-    Q.debts[key.slice(5)][inp.dataset.f] = inp.value; qzSave();
-    const d = Q.debts[key.slice(5)]; body.querySelector('[data-next]').disabled = !qzNum(d.bal);
-  }));
-  body.querySelectorAll('input[data-q]').forEach(inp => inp.addEventListener('input', () => { fmtIn(inp); Q[inp.dataset.q] = inp.value; Q.extra = null; qzSave() }));
-  if (key.startsWith('debt:')) body.querySelector('[data-next]').disabled = !qzNum((Q.debts[key.slice(5)] || {}).bal);
-  const first = body.querySelector('input:not([type=range])'); if (first && matchMedia('(min-width:700px)').matches) first.focus();
-  body.querySelectorAll('input:not([type=range])').forEach(inp => inp.addEventListener('keydown', e => { if (e.key === 'Enter') { const n = body.querySelector('[data-next]'); if (n && !n.disabled) n.click() } }));
-  const r = $('qzRestart'); if (r) r.addEventListener('click', () => { Q = { step: 1, pains: [], types: [], debts: {}, income: '', expenses: '', extra: null }; qzRender() });
-  const ex = $('qzExtra'); if (ex) ex.addEventListener('change', () => { Q.extra = +ex.value; qzRender() });
-  if (ex) ex.addEventListener('input', () => { $('qzExtraV').textContent = fmt(+ex.value) });
-  if (key === 'result') {
-    $('qzAuthSlot').appendChild($('authBlock'));
-    $('gBtnText').textContent = FB_ON ? 'Сохранить план — войти через Google' : 'Открыть мой план';
+  const fmtIn = inp => { const raw = inp.value.replace(/\D/g, ''); inp.value = raw ? (+raw).toLocaleString('ru-RU').replace(/,/g, ' ') : '' };
+  if (key.startsWith('debt:')) {
+    const d = Q.debts[key.slice(5)];
+    const check = () => { nextBtn.disabled = !qzNum(d.bal) };
+    body.querySelectorAll('input[data-f]').forEach(inp => inp.addEventListener('input', () => {
+      if (inp.dataset.f !== 'rate') fmtIn(inp); d[inp.dataset.f] = inp.value; Q.extra = null; check(); qzSave();
+    }));
+    check();
   }
-  const ha = $('qzHaveAcc');
-  if (ha) ha.addEventListener('click', () => { ha.remove(); $('qzLoginSlot').appendChild($('authBlock')); $('gBtnText').textContent = 'Войти через Google' });
+  body.querySelectorAll('input[data-q]').forEach(inp => inp.addEventListener('input', () => { fmtIn(inp); Q[inp.dataset.q] = inp.value; Q.extra = null; qzSave() }));
+  const inputs = body.querySelectorAll('input:not([type=range])');
+  inputs.forEach((inp, i) => inp.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return; e.preventDefault();
+    if (inputs[i + 1]) inputs[i + 1].focus(); else if (nextBtn && !nextBtn.disabled) nextBtn.click();
+  }));
+  if (inputs[0] && matchMedia('(hover:hover)').matches) setTimeout(() => inputs[0].focus({ preventScroll: true }), 380);
+  const r = $('qzRestart'); if (r) r.addEventListener('click', () => { Q = qzBlank(); Q.step = qzSteps().indexOf('pains'); qzDir = 'bwd'; qzRender() });
+  const ex = $('qzExtra');
+  if (ex) {
+    ex.addEventListener('input', () => { $('qzExtraV').textContent = fmt(+ex.value) });
+    ex.addEventListener('change', () => { Q.extra = +ex.value; const sc = body.querySelector('.qz-main').scrollTop; qzDir = ''; qzRender(); body.querySelector('.qz-main').scrollTop = sc });
+  }
+  if (key === 'calc') {
+    const li = [...body.querySelectorAll('#qzCalcList li')]; let k = 0;
+    const tick = () => { if (k < li.length) { li[k++].classList.add('on'); qzCalcT = setTimeout(tick, 550) } else qzCalcT = setTimeout(() => qzGo(1), 450) };
+    qzCalcT = setTimeout(tick, 300);
+  }
+  const slot = $('qzAuthSlot');
+  if (slot) {
+    slot.appendChild($('authBlock'));
+    $('gBtnText').textContent = key === 'login' ? 'Войти через Google' : (FB_ON ? 'Сохранить план — войти через Google' : 'Открыть мой план');
+    $('guestBtn').style.display = FB_ON && key !== 'login' ? '' : 'none';
+  }
+  const ha = $('qzHaveAcc'); if (ha) ha.addEventListener('click', () => { qzLogin = true; qzDir = 'fwd'; qzRender() });
 }
-$('qzBack').addEventListener('click', () => { if (Q.step > 0) { Q.step--; qzRender() } });
+$('qzBack').addEventListener('click', () => { if (qzLogin) { qzLogin = false; qzDir = 'bwd'; qzRender() } else qzGo(-1) });
+$('qzSkip').addEventListener('click', () => { Q.step = qzSteps().indexOf('pains'); qzDir = 'fwd'; qzRender() });
+// swipe between intro slides (and back-swipe elsewhere)
+(() => {
+  let x0 = null, y0 = 0;
+  const b = $('qzBody');
+  b.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY }, { passive: true });
+  b.addEventListener('touchend', e => {
+    if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx)) return;
+    const key = qzSteps()[Q.step];
+    if (qzLogin || key === 'calc') return;
+    if (dx < 0 && key.startsWith('intro')) qzGo(1);
+    else if (dx > 0 && Q.step > 0) qzGo(-1);
+  }, { passive: true });
+})();
 
-// after sign-in: turn quiz answers into a starting plan (only if the user has no plan yet)
 function qzSeedPlan() {
   const list = qzDebtList();
   if (!S.sample || !list.length) return false;
@@ -2323,7 +2418,6 @@ document.getElementById('googleSignIn').addEventListener('click', async () => {
     return;
   }
   document.getElementById('authNote').textContent = 'План сохранится в облаке и будет доступен на всех ваших устройствах';
-  document.getElementById('guestBtn').style.display = '';
   firebase.initializeApp(FIREBASE_CONFIG);
   fbDb = firebase.firestore();
   fbDb.enablePersistence({ synchronizeTabs: true }).catch(() => {}); // offline cache
