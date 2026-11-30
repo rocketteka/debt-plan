@@ -118,6 +118,191 @@ body.modern-ui .wrap {
 }
 
 /* iOS Frosted Liquid Glass Cards */
+
+/* Theme Toggle Button */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.theme-toggle-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.65);
+}
+:root[data-theme="dark"] .theme-toggle-btn {
+  background: rgba(30, 42, 36, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+:root[data-theme="dark"] .theme-toggle-btn:hover {
+  background: rgba(30, 42, 36, 0.75);
+}
+:root[data-theme="dark"] .sun-icon { display: inline-block; }
+:root[data-theme="dark"] .moon-icon { display: none; }
+:root:not([data-theme="dark"]) .sun-icon { display: none; }
+:root:not([data-theme="dark"]) .moon-icon { display: inline-block; }
+
+/* Jump Wrapper with Hamburger Menu Button */
+.jump-wrapper {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+.jump-menu-btn {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.jump-menu-btn:hover {
+  transform: scale(1.05);
+  background: rgba(255, 255, 255, 0.85);
+}
+.jump-menu-btn .hamb-line {
+  display: block;
+  width: 16px;
+  height: 2px;
+  background: var(--fg);
+  border-radius: 2px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+:root[data-theme="dark"] .jump-menu-btn {
+  background: rgba(22, 33, 27, 0.7);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+}
+:root[data-theme="dark"] .jump-menu-btn:hover {
+  background: rgba(22, 33, 27, 0.9);
+}
+.jump-wrapper .jump {
+  flex: 1;
+  min-width: 0;
+}
+/* Masking gradient so scrollable tabs fade gracefully on the edges */
+body.modern-ui .jump {
+  mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 24px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 24px), transparent);
+}
+
+/* Jump Popup Drawer */
+.jump-drawer {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  width: 270px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.08);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1000;
+  animation: drawerIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+body.modern-ui .jump-drawer {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+:root[data-theme="dark"] body.modern-ui .jump-drawer {
+  background: rgba(20, 29, 24, 0.85);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+}
+@keyframes drawerIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.jump-drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 8px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--line);
+}
+.jump-drawer-close {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.jump-drawer-close:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--fg);
+}
+.jump-drawer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.jump-drawer-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.jump-drawer-list button:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.jump-drawer-list button .jd-ico {
+  font-size: 16px;
+  width: 22px;
+  text-align: center;
+}
+
 body.modern-ui section.card {
   background: var(--glass-bg);
   backdrop-filter: blur(28px) saturate(190%);
@@ -991,6 +1176,11 @@ body.modern-ui .early-btn{background:rgba(255,255,255,0.4);border-color:rgba(255
           <button type="button" id="signOutBtn">Выйти</button>
         </div>
       </div>
+      <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Переключить тему (Светлая / Тёмная)" aria-label="Переключить тему">
+        <span class="theme-icon sun-icon" aria-hidden="true">☀️</span>
+        <span class="theme-icon moon-icon" aria-hidden="true">🌙</span>
+        <span class="theme-lbl">Тёмная тема</span>
+      </button>
       <div class="ui-mode-toggle" id="uiModeToggle" title="Переключить вид интерфейса">
         <span class="ui-mode-lbl">Дизайн:</span>
         <div class="ui-pill-group">
@@ -1008,16 +1198,39 @@ body.modern-ui .early-btn{background:rgba(255,255,255,0.4);border-color:rgba(255
     <button class="btn" id="clearSample" type="button">Начать с чистого листа</button>
   </div>
 
-  <nav class="jump" aria-label="Разделы страницы">
-    <button type="button" data-to="summary">Итог</button>
-    <button type="button" data-to="freedomCard">Свобода</button>
-    <button type="button" data-to="adviceCard">Что гасить</button>
-    <button type="button" data-to="budgetCard">Бюджет</button>
-    <button type="button" data-to="spendCard">Расходы</button>
-    <button type="button" data-to="debtsCard">Долги</button>
-    <button type="button" data-to="victoriesCard">Победы 🏆</button>
-    <button type="button" data-to="planCard">План</button>
-  </nav>
+  <div class="jump-wrapper">
+    <button type="button" class="jump-menu-btn" id="jumpMenuBtn" aria-label="Меню разделов" title="Все разделы меню">
+      <span class="hamb-line"></span>
+      <span class="hamb-line"></span>
+      <span class="hamb-line"></span>
+    </button>
+    <nav class="jump" id="jumpNav" aria-label="Разделы страницы">
+      <button type="button" data-to="summary">Итог</button>
+      <button type="button" data-to="freedomCard">Свобода</button>
+      <button type="button" data-to="adviceCard">Что гасить</button>
+      <button type="button" data-to="budgetCard">Бюджет</button>
+      <button type="button" data-to="spendCard">Расходы</button>
+      <button type="button" data-to="debtsCard">Долги</button>
+      <button type="button" data-to="victoriesCard">Победы 🏆</button>
+      <button type="button" data-to="planCard">План</button>
+    </nav>
+    <div class="jump-drawer" id="jumpDrawer" hidden>
+      <div class="jump-drawer-head">
+        <span>Разделы страницы</span>
+        <button type="button" class="jump-drawer-close" id="jumpDrawerClose" aria-label="Закрыть меню">✕</button>
+      </div>
+      <div class="jump-drawer-list">
+        <button type="button" data-to="summary"><span class="jd-ico">📊</span>Итог и показатели</button>
+        <button type="button" data-to="freedomCard"><span class="jd-ico">🕊️</span>Свобода от долгов</button>
+        <button type="button" data-to="adviceCard"><span class="jd-ico">🎯</span>Что гасить досрочно</button>
+        <button type="button" data-to="budgetCard"><span class="jd-ico">💵</span>Бюджет на месяц</button>
+        <button type="button" data-to="spendCard"><span class="jd-ico">📉</span>Аналитика расходов</button>
+        <button type="button" data-to="debtsCard"><span class="jd-ico">💳</span>Мои долги</button>
+        <button type="button" data-to="victoriesCard"><span class="jd-ico">🏆</span>Мои победы (Архив)</button>
+        <button type="button" data-to="planCard"><span class="jd-ico">📅</span>План и график выплат</button>
+      </div>
+    </div>
+  </div>
 
   <div class="summary" id="summary"></div>
 
@@ -2471,11 +2684,95 @@ function updateSubHeads(){
 }
 (()=>{const b=$('subsBox');try{if(localStorage.getItem('debt-plan-subs-open')==='0')b.open=false}catch(e){}
   b.addEventListener('toggle',()=>{try{localStorage.setItem('debt-plan-subs-open',b.open?'1':'0')}catch(e){}})})();
-document.querySelectorAll('.jump button').forEach(b=>b.addEventListener('click',()=>{const el=$(b.dataset.to);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}));
-(()=>{const ids=[...document.querySelectorAll('.jump button')].map(b=>b.dataset.to);
-  const mark=()=>{let cur=ids[0];ids.forEach(id=>{const el=$(id);if(el&&el.getBoundingClientRect().top<120)cur=id});
-    document.querySelectorAll('.jump button').forEach(b=>b.classList.toggle('on',b.dataset.to===cur))};
-  window.addEventListener('scroll',()=>requestAnimationFrame(mark),{passive:true});mark()})();
+
+// Theme Toggle (Dark / Light)
+const THEME_KEY = 'debt-plan-theme';
+function initTheme() {
+  const saved = localStorage.getItem(THEME_KEY);
+  const sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const theme = saved || (sysDark ? 'dark' : 'light');
+  applyTheme(theme);
+
+  const btn = $('themeToggleBtn');
+  if (btn) {
+    btn.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      applyTheme(isDark ? 'light' : 'dark');
+    });
+  }
+}
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem(THEME_KEY, theme);
+  const btn = $('themeToggleBtn');
+  if (btn) {
+    const lbl = btn.querySelector('.theme-lbl');
+    if (lbl) lbl.textContent = theme === 'dark' ? 'Светлая тема' : 'Тёмная тема';
+  }
+}
+initTheme();
+
+// Jump Navigation Drawer & Active Tab Auto-Scroll
+function initJumpNav() {
+  const menuBtn = $('jumpMenuBtn');
+  const drawer = $('jumpDrawer');
+  const drawerClose = $('jumpDrawerClose');
+  const jumpNav = $('jumpNav');
+
+  if (menuBtn && drawer) {
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      drawer.hidden = !drawer.hidden;
+    });
+    if (drawerClose) {
+      drawerClose.addEventListener('click', () => { drawer.hidden = true; });
+    }
+    document.addEventListener('click', (e) => {
+      if (!drawer.hidden && !drawer.contains(e.target) && e.target !== menuBtn) {
+        drawer.hidden = true;
+      }
+    });
+    drawer.querySelectorAll('button[data-to]').forEach(b => {
+      b.addEventListener('click', () => {
+        drawer.hidden = true;
+        const target = $(b.dataset.to);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  }
+
+  // Auto-scroll active pill into view so it never gets clipped or lost to the right
+  const navButtons = document.querySelectorAll('#jumpNav button');
+  navButtons.forEach(b => {
+    b.addEventListener('click', () => {
+      b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      const el = $(b.dataset.to);
+      if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+
+  const ids = [...navButtons].map(b => b.dataset.to);
+  const mark = () => {
+    let cur = ids[0];
+    ids.forEach(id => {
+      const el = $(id);
+      if (el && el.getBoundingClientRect().top < 140) cur = id;
+    });
+    navButtons.forEach(b => {
+      const isActive = b.dataset.to === cur;
+      if (isActive && !b.classList.contains('on') && jumpNav) {
+        b.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+      }
+      b.classList.toggle('on', isActive);
+    });
+  };
+  window.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
+  mark();
+}
+
+initJumpNav();
 $('addSub').addEventListener('click',()=>{if(!Array.isArray(S.subs))S.subs=[];const it={id:uid(),name:'',amount:'',period:'month'};S.subs.push(it);renderSubs();touched();const el=$('sub_'+it.id+'_n');if(el)el.focus()});
 function addItem(kind){const key=kind==='inc'?'incomes':'expItems';if(!Array.isArray(S[key]))S[key]=[];const it={id:uid(),name:'',amount:''};S[key].push(it);renderItems(kind);touched();const el=$(kind+'_'+it.id+'_n');if(el)el.focus()}
 $('addInc').addEventListener('click',()=>addItem('inc'));
