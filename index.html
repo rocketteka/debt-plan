@@ -9,6 +9,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 /* Layout: one column ledger — summary strip, inputs, debts table, chart, closing order, method comparison */
 :root{
@@ -439,10 +440,74 @@ details.sched summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size
 }
 @media (max-width:420px){.summary{grid-template-columns:1fr}.summary>div{border-right:0;border-bottom:1px solid var(--line)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== AUTH OVERLAY ===== */
+.auth-overlay{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;opacity:1;transition:opacity .4s}
+.auth-overlay.hidden{opacity:0;pointer-events:none}
+.auth-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:48px 40px;max-width:420px;width:90%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:20px;box-shadow:0 8px 40px rgba(0,0,0,.08)}
+.auth-card h1{font-family:var(--display);font-size:28px;margin:0}
+.auth-card p{color:var(--muted);margin:0;max-width:36ch;font-size:15px;line-height:1.5}
+.auth-card .logo-emoji{font-size:56px;line-height:1}
+.g-signin-btn{cursor:pointer;display:inline-flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 24px;background:var(--surface);font:inherit;font-size:15px;font-weight:600;color:var(--fg);transition:border-color .2s,box-shadow .2s}
+.g-signin-btn:hover{border-color:var(--accent);box-shadow:0 2px 12px rgba(30,107,87,.12)}
+.g-signin-btn svg{width:20px;height:20px;flex:none}
+.auth-user{display:flex;align-items:center;gap:10px;cursor:pointer;position:relative}
+.auth-user img{width:32px;height:32px;border-radius:50%;border:2px solid var(--line)}
+.auth-user span{font-size:14px;font-weight:600;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.auth-menu{position:absolute;top:calc(100% + 8px);right:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;min-width:180px;box-shadow:0 4px 20px rgba(0,0,0,.12);z-index:100;display:none}
+.auth-menu.show{display:block}
+.auth-menu button{width:100%;text-align:left;border:0;background:transparent;font:inherit;font-size:14px;padding:10px 12px;border-radius:6px;cursor:pointer;color:var(--fg)}
+.auth-menu button:hover{background:var(--sunk)}
+.auth-menu .user-email{padding:10px 12px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);margin-bottom:4px}
+
+/* ===== ONBOARDING ===== */
+.ob-backdrop{position:fixed;inset:0;z-index:9000;pointer-events:none;transition:opacity .3s}
+.ob-backdrop.active{pointer-events:auto}
+.ob-highlight{position:fixed;z-index:9001;box-shadow:0 0 0 9999px rgba(0,0,0,.45);border-radius:14px;pointer-events:none;transition:all .4s cubic-bezier(.4,0,.2,1)}
+.ob-tooltip{position:fixed;z-index:9002;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:380px;width:90vw;box-shadow:0 8px 32px rgba(0,0,0,.15);display:flex;flex-direction:column;gap:12px;animation:ob-in .3s ease-out}
+@keyframes ob-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.ob-tooltip h3{font-family:var(--display);font-size:16px;margin:0;display:flex;align-items:center;gap:8px}
+.ob-tooltip h3 .ob-icon{font-size:22px}
+.ob-tooltip p{margin:0;font-size:14px;color:var(--muted);line-height:1.5}
+.ob-tooltip .ob-step{font-size:12px;color:var(--muted);font-weight:600}
+.ob-actions{display:flex;gap:8px;justify-content:space-between;align-items:center}
+.ob-actions .ob-dots{display:flex;gap:6px}
+.ob-actions .ob-dot{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.ob-actions .ob-dot.active{background:var(--accent)}
+.ob-actions .ob-dot.done{background:var(--good)}
+.ob-btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);border-radius:8px;padding:8px 16px;cursor:pointer;background:var(--surface);color:var(--fg)}
+.ob-btn:hover{border-color:var(--accent);color:var(--accent)}
+.ob-btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.ob-btn.primary:hover{filter:brightness(1.08)}
+.ob-btn.skip{border:0;background:transparent;color:var(--muted);font-weight:500}
+.ob-btn.skip:hover{color:var(--fg)}
+.ob-welcome{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
+.ob-welcome-card{background:var(--surface);border-radius:20px;padding:40px;max-width:480px;width:90%;text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center;box-shadow:0 8px 40px rgba(0,0,0,.12)}
+.ob-welcome-card h2{font-family:var(--display);font-size:22px;margin:0}
+.ob-welcome-card p{color:var(--muted);margin:0;max-width:40ch;font-size:14px;line-height:1.6}
+.ob-welcome-card .ob-features{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;text-align:left}
+.ob-welcome-card .ob-feat{background:var(--sunk);border-radius:10px;padding:12px;font-size:13px;display:flex;gap:8px;align-items:flex-start}
+.ob-welcome-card .ob-feat .ob-feat-icon{font-size:18px;line-height:1;flex:none}
+@media(max-width:480px){.ob-welcome-card .ob-features{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div class="wrap">
+
+<!-- Auth overlay -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-card">
+    <div class="logo-emoji">💰</div>
+    <h1>План закрытия долгов</h1>
+    <p>Дашборд для управления кредитами — рассчитайте план погашения и станьте свободны от долгов.</p>
+    <button class="g-signin-btn" id="googleSignIn" type="button">
+      <svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A10.96 10.96 0 0 0 1 12c0 1.77.42 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+      Войти через Google
+    </button>
+    <p style="font-size:12px;color:var(--muted)">Данные хранятся только в вашем браузере</p>
+  </div>
+</div>
+
+<div class="wrap" id="mainApp" style="display:none">
   <header>
     <div>
       <div class="eyebrow">Личные финансы · тенге</div>
@@ -450,6 +515,15 @@ details.sched summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size
       <p class="lede">Внесите кредиты, карты и рассрочки. Страница посчитает, в каком порядке их гасить и когда вы станете свободны от долгов.</p>
     </div>
     <div class="savebox">
+      <div class="auth-user" id="authUser" hidden>
+        <img id="authAvatar" src="" alt="">
+        <span id="authName"></span>
+        <div class="auth-menu" id="authMenu">
+          <div class="user-email" id="authEmail"></div>
+          <button type="button" id="restartTour">🎓 Пройти обучение</button>
+          <button type="button" id="signOutBtn">Выйти</button>
+        </div>
+      </div>
       <div class="save" id="saveState"><span class="dot"></span><span id="saveText">Загрузка…</span></div>
       <button class="btn" type="button" id="saveNow">Сохранить</button>
     </div>
@@ -1904,7 +1978,253 @@ async function importInbox(u){
 }
 setInterval(()=>{if(loaded&&!saveT&&!saving&&autoSyncAll()){keepFocus(()=>{renderRows();render()})}},60000);
 let rT;window.addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(render,150)});
-boot();
+
+/* ===== GOOGLE AUTH ===== */
+// ⚠️ ЗАМЕНИТЕ НА СВОЙ CLIENT ID из Google Cloud Console
+// Инструкция: https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid
+const GOOGLE_CLIENT_ID = 'YOUR_CLIENT_ID.apps.googleusercontent.com';
+
+let currentUser = null;
+
+function handleCredentialResponse(response) {
+  const payload = JSON.parse(atob(response.credential.split('.')[1]));
+  currentUser = { name: payload.name, email: payload.email, picture: payload.picture };
+  localStorage.setItem('debt-plan-user', JSON.stringify(currentUser));
+  showApp();
+}
+
+function showApp() {
+  const ov = document.getElementById('authOverlay');
+  const app = document.getElementById('mainApp');
+  ov.classList.add('hidden');
+  setTimeout(() => { ov.style.display = 'none'; }, 400);
+  app.style.display = '';
+  if (currentUser) {
+    const u = document.getElementById('authUser');
+    u.hidden = false;
+    document.getElementById('authAvatar').src = currentUser.picture || '';
+    document.getElementById('authName').textContent = currentUser.name || '';
+    document.getElementById('authEmail').textContent = currentUser.email || '';
+  }
+  if (!loaded) boot();
+  // onboarding: show on first visit
+  if (!localStorage.getItem('debt-plan-onboarded')) {
+    setTimeout(showOnboardingWelcome, 600);
+  }
+}
+
+function signOut() {
+  currentUser = null;
+  localStorage.removeItem('debt-plan-user');
+  google.accounts.id.disableAutoSelect();
+  location.reload();
+}
+
+// Auth user menu toggle
+document.getElementById('authUser').addEventListener('click', e => {
+  e.stopPropagation();
+  document.getElementById('authMenu').classList.toggle('show');
+});
+document.addEventListener('click', () => document.getElementById('authMenu').classList.remove('show'));
+document.getElementById('signOutBtn').addEventListener('click', signOut);
+
+// Google Sign-In button click
+document.getElementById('googleSignIn').addEventListener('click', () => {
+  if (GOOGLE_CLIENT_ID.startsWith('YOUR_')) {
+    // Demo mode: skip real Google auth, go straight to app
+    currentUser = { name: 'Гость', email: 'guest@demo', picture: '' };
+    localStorage.setItem('debt-plan-user', JSON.stringify(currentUser));
+    showApp();
+    return;
+  }
+  google.accounts.id.prompt();
+});
+
+// Initialize Google Sign-In
+function initGoogleAuth() {
+  if (GOOGLE_CLIENT_ID.startsWith('YOUR_')) return; // skip if no real client ID
+  if (typeof google === 'undefined' || !google.accounts) return;
+  google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: handleCredentialResponse,
+    auto_select: true
+  });
+}
+
+// Check for saved session
+(function authBoot() {
+  try {
+    const saved = localStorage.getItem('debt-plan-user');
+    if (saved) {
+      currentUser = JSON.parse(saved);
+      showApp();
+      return;
+    }
+  } catch(e) {}
+  // Try to init Google auth
+  if (typeof google !== 'undefined' && google.accounts) {
+    initGoogleAuth();
+  } else {
+    window.addEventListener('load', () => {
+      setTimeout(initGoogleAuth, 500);
+    });
+  }
+})();
+
+
+/* ===== ONBOARDING ===== */
+const OB_STEPS = [
+  { target: 'summary', icon: '📊', title: 'Общая картина', text: 'Здесь видно, сколько всего долгов, когда наступит свобода, переплата и нагрузка на доход. Эти цифры обновляются автоматически при любых изменениях.' },
+  { target: 'freedomCard', icon: '🎯', title: 'Дата свободы', text: 'Раздел «Свобода» показывает, когда вы закроете все долги. Двигайте ползунок, чтобы направить больше свободных денег на погашение — дата сдвинется ближе.' },
+  { target: 'adviceCard', icon: '💡', title: 'Что гасить досрочно', text: 'Калькулятор определяет самый дорогой долг и показывает, сколько сэкономит досрочный платёж. Красная подсветка покажет, куда направить свободные деньги.' },
+  { target: 'budgetCard', icon: '💰', title: 'Бюджет', text: 'Впишите доходы и расходы. Страница посчитает, сколько остаётся свободных денег и предложит направить их на погашение долгов.' },
+  { target: 'debtsCard', icon: '📋', title: 'Мои долги', text: 'Добавьте все кредиты, карты и рассрочки. Для каждого укажите остаток, ставку и платёж. Для Kaspi есть отдельная форма — она сама рассчитает ставку.' },
+  { target: 'planCard', icon: '📈', title: 'Как гасить', text: 'Выберите стратегию: «Лавина» гасит дорогие долги первыми, «Снежный ком» — мелкие. «Свобода» направляет все свободные деньги в план. График покажет, как тает долг.' }
+];
+
+let obStep = 0;
+let obActive = false;
+
+function showOnboardingWelcome() {
+  const el = document.createElement('div');
+  el.className = 'ob-welcome';
+  el.id = 'obWelcome';
+  el.innerHTML = `<div class="ob-welcome-card">
+    <div style="font-size:48px">🎓</div>
+    <h2>Добро пожаловать!</h2>
+    <p>Познакомьтесь с инструментом за 30 секунд. Мы покажем основные разделы и как ими пользоваться.</p>
+    <div class="ob-features">
+      <div class="ob-feat"><span class="ob-feat-icon">📊</span><span>Общая картина долгов</span></div>
+      <div class="ob-feat"><span class="ob-feat-icon">🎯</span><span>Дата свободы</span></div>
+      <div class="ob-feat"><span class="ob-feat-icon">💡</span><span>Советы по погашению</span></div>
+      <div class="ob-feat"><span class="ob-feat-icon">📈</span><span>Стратегии и графики</span></div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="ob-btn primary" id="obStart">Начать обзор</button>
+      <button class="ob-btn skip" id="obSkip">Пропустить</button>
+    </div>
+  </div>`;
+  document.body.appendChild(el);
+  document.getElementById('obStart').addEventListener('click', () => {
+    el.remove();
+    startOnboarding();
+  });
+  document.getElementById('obSkip').addEventListener('click', () => {
+    el.remove();
+    localStorage.setItem('debt-plan-onboarded', '1');
+  });
+}
+
+function startOnboarding() {
+  obStep = 0;
+  obActive = true;
+  // Create backdrop and highlight
+  let bd = document.getElementById('obBackdrop');
+  if (!bd) {
+    bd = document.createElement('div');
+    bd.className = 'ob-backdrop';
+    bd.id = 'obBackdrop';
+    document.body.appendChild(bd);
+  }
+  bd.classList.add('active');
+  let hl = document.getElementById('obHighlight');
+  if (!hl) {
+    hl = document.createElement('div');
+    hl.className = 'ob-highlight';
+    hl.id = 'obHighlight';
+    document.body.appendChild(hl);
+  }
+  showObStep();
+}
+
+function showObStep() {
+  const step = OB_STEPS[obStep];
+  const el = document.getElementById(step.target);
+  if (!el) return endOnboarding();
+
+  // Scroll to element
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  setTimeout(() => {
+    const rect = el.getBoundingClientRect();
+    const pad = 8;
+
+    // Position highlight
+    const hl = document.getElementById('obHighlight');
+    hl.style.top = (rect.top - pad) + 'px';
+    hl.style.left = (rect.left - pad) + 'px';
+    hl.style.width = (rect.width + pad * 2) + 'px';
+    hl.style.height = (rect.height + pad * 2) + 'px';
+
+    // Remove old tooltip
+    const old = document.getElementById('obTooltip');
+    if (old) old.remove();
+
+    // Create tooltip
+    const tt = document.createElement('div');
+    tt.className = 'ob-tooltip';
+    tt.id = 'obTooltip';
+
+    const dots = OB_STEPS.map((_, i) =>
+      `<span class="ob-dot ${i < obStep ? 'done' : i === obStep ? 'active' : ''}"></span>`
+    ).join('');
+
+    tt.innerHTML = `
+      <div class="ob-step">${obStep + 1} из ${OB_STEPS.length}</div>
+      <h3><span class="ob-icon">${step.icon}</span> ${step.title}</h3>
+      <p>${step.text}</p>
+      <div class="ob-actions">
+        <div class="ob-dots">${dots}</div>
+        <div style="display:flex;gap:8px">
+          ${obStep > 0 ? '<button class="ob-btn" id="obPrev">← Назад</button>' : '<button class="ob-btn skip" id="obEnd">Пропустить</button>'}
+          <button class="ob-btn primary" id="obNext">${obStep === OB_STEPS.length - 1 ? 'Готово ✓' : 'Далее →'}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(tt);
+
+    // Position tooltip below or above the highlight
+    const ttRect = tt.getBoundingClientRect();
+    const below = rect.bottom + pad + 12;
+    const above = rect.top - pad - 12 - ttRect.height;
+    if (below + ttRect.height < window.innerHeight) {
+      tt.style.top = below + 'px';
+    } else if (above > 0) {
+      tt.style.top = above + 'px';
+    } else {
+      tt.style.top = Math.max(12, (window.innerHeight - ttRect.height) / 2) + 'px';
+    }
+    tt.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - ttRect.width - 12)) + 'px';
+
+    // Event listeners
+    document.getElementById('obNext').addEventListener('click', () => {
+      if (obStep < OB_STEPS.length - 1) { obStep++; showObStep(); }
+      else endOnboarding();
+    });
+    const prev = document.getElementById('obPrev');
+    if (prev) prev.addEventListener('click', () => { obStep--; showObStep(); });
+    const end = document.getElementById('obEnd');
+    if (end) end.addEventListener('click', endOnboarding);
+  }, 400);
+}
+
+function endOnboarding() {
+  obActive = false;
+  localStorage.setItem('debt-plan-onboarded', '1');
+  const bd = document.getElementById('obBackdrop');
+  if (bd) { bd.classList.remove('active'); bd.remove(); }
+  const hl = document.getElementById('obHighlight');
+  if (hl) hl.remove();
+  const tt = document.getElementById('obTooltip');
+  if (tt) tt.remove();
+}
+
+// Restart tour button
+document.getElementById('restartTour').addEventListener('click', () => {
+  document.getElementById('authMenu').classList.remove('show');
+  localStorage.removeItem('debt-plan-onboarded');
+  showOnboardingWelcome();
+});
+
 })();
 </script>
 </body>
