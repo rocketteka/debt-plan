@@ -438,6 +438,7 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--a
 .chk input{width:auto}
 .del{border:0;background:transparent;color:var(--muted);font-size:20px;cursor:pointer;border-radius:6px;height:34px}
 .del:hover{background:var(--bad-soft);color:var(--bad)}
+.rearly{grid-column:2/-1;display:flex;align-items:center;gap:10px;min-width:0;padding:2px 0}
 .rowwarn{grid-column:2/-1;font-size:13px;color:var(--bad);margin-top:-2px}
 .lbl{display:none}
 a.btn,.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:600;border-radius:8px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
@@ -531,6 +532,18 @@ details.sched summary{cursor:pointer;padding:10px 14px;font-weight:600;font-size
 .rstat{grid-column:2/-1;display:flex;flex-direction:column;gap:6px;padding:4px 0 2px;min-width:0}
 .rstat .line{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .rstat .line b{color:var(--fg);font-variant-numeric:tabular-nums}
+.early-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0 2px;margin-top:2px}
+.early-btn{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;transition:all .15s ease}
+.early-btn:hover{border-color:var(--good);color:var(--good);background:var(--good-soft)}
+.early-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.2}
+.early-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--good);background:var(--good-soft);padding:3px 10px;border-radius:999px}
+.early-undo{font:inherit;font-size:12px;color:var(--muted);background:none;border:0;cursor:pointer;text-decoration:underline;padding:2px 4px}
+.early-undo:hover{color:var(--fg)}
+.drow.is-closed{opacity:0.75}
+.drow.is-closed input:not([type=checkbox]),.drow.is-closed select{text-decoration:line-through;opacity:0.6}
+body.modern-ui .early-btn{background:rgba(255,255,255,0.4);border-color:rgba(255,255,255,0.5)}
+:root[data-theme="dark"] body.modern-ui .early-btn{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.12)}
+
 .segs{display:flex;gap:2px;height:10px}
 .segs i{flex:1;border-radius:2px;background:var(--line)}
 .segs i.p{background:var(--accent)}
@@ -1234,6 +1247,7 @@ function renderRows(){
       <label class="chk"><input id="o_${d.id}" data-k="overdue" type="checkbox"${d.overdue?' checked':''}> просрочка</label>
       <div><span class="lbl">Договор</span><button class="cbtn" type="button" id="c_${d.id}" data-cbtn aria-expanded="false"></button></div>
       <button class="del" type="button" aria-label="Удалить долг">×</button>
+      <div class="rearly"></div>
       <div class="rstat" hidden></div>
       <div class="rowwarn" hidden></div>`;
     row.querySelector('[data-k=name]').value=d.name||'';
@@ -1254,6 +1268,34 @@ function renderRows(){
       if(d.contract&&d.contract.assetId&&assetsApi)assetsApi.delete(d.contract.assetId).catch(()=>{});
       openPanels.delete(d.id);S.debts=S.debts.filter(x=>x!==d);touched();renderRows();
     });
+    const rearly = row.querySelector('.rearly');
+    function renderEarlyBtn() {
+      const isZeroOrClosed = n(d.bal) === 0 || d.closedEarly;
+      row.classList.toggle('is-closed', !!isZeroOrClosed);
+      if (isZeroOrClosed) {
+        rearly.innerHTML = `<span class="early-badge"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg> Долг закрыт досрочно</span>` +
+          `<button class="early-undo" type="button">Вернуть к расчёту</button>`;
+        rearly.querySelector('.early-undo').addEventListener('click', () => {
+          d.bal = d._prevBal && n(d._prevBal) > 0 ? d._prevBal : (n(d.min) > 0 ? d.min * 10 : 100000);
+          delete d.closedEarly;
+          delete d._prevBal;
+          touched();
+          renderRows();
+          render();
+        });
+      } else {
+        rearly.innerHTML = `<button class="early-btn" type="button" title="Отметить долг полностью погашенным досрочно"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Закрыл досрочно</button>`;
+        rearly.querySelector('.early-btn').addEventListener('click', () => {
+          d._prevBal = d.bal;
+          d.bal = 0;
+          d.closedEarly = true;
+          touched();
+          renderRows();
+          render();
+        });
+      }
+    }
+    renderEarlyBtn();
     groups[groupOf(d)].appendChild(row);
     row.querySelector('[data-k=type]').addEventListener('change',()=>keepFocus(()=>{renderRows();render()}));
     refreshRow(d,row);
