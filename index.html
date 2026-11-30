@@ -154,154 +154,347 @@ body.modern-ui .wrap {
 :root:not([data-theme="dark"]) .sun-icon { display: none; }
 :root:not([data-theme="dark"]) .moon-icon { display: inline-block; }
 
-/* Jump Wrapper with Hamburger Menu Button */
-.jump-wrapper {
-  position: sticky;
-  top: calc(env(safe-area-inset-top, 0px) + 8px);
-  z-index: 100;
+/* Top App Header & Fintech Navigation Styles */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.app-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  max-width: 100%;
+  gap: 14px;
 }
-.jump-menu-btn {
-  flex: none;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  background: rgba(255, 255, 255, 0.6);
-  backdrop-filter: blur(28px) saturate(200%);
-  -webkit-backdrop-filter: blur(28px) saturate(200%);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.9);
-  cursor: pointer;
+.nav-drawer-btn {
   display: inline-flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 4px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
   padding: 0;
+  transition: all 0.18s ease;
+  color: var(--fg);
+}
+.nav-drawer-btn:hover {
+  background: var(--sunk);
+  border-color: var(--accent);
+}
+body.modern-ui .nav-drawer-btn {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+}
+:root[data-theme="dark"] body.modern-ui .nav-drawer-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.nav-drawer-btn .hamb-line {
+  width: 18px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+}
+
+/* Sticky Segmented Pill Navigation */
+.jump-bar-container {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  z-index: 90;
+  margin: -6px 0 0;
+}
+.jump {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 6px 4px;
+}
+.jump::-webkit-scrollbar { display: none; }
+.jump button {
+  flex: none;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 7px 16px;
+  cursor: pointer;
   transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.jump-menu-btn:hover {
-  transform: scale(1.05);
-  background: rgba(255, 255, 255, 0.85);
+.jump button:hover {
+  color: var(--fg);
+  border-color: var(--accent);
 }
-.jump-menu-btn .hamb-line {
-  display: block;
-  width: 16px;
-  height: 2px;
-  background: var(--fg);
-  border-radius: 2px;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+.jump button.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  box-shadow: 0 3px 10px rgba(30, 107, 87, 0.25);
 }
-:root[data-theme="dark"] .jump-menu-btn {
-  background: rgba(22, 33, 27, 0.7);
+
+body.modern-ui .jump {
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 999px;
+  padding: 6px 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+:root[data-theme="dark"] body.modern-ui .jump {
+  background: rgba(22, 33, 27, 0.65);
   border-color: rgba(255, 255, 255, 0.14);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.15);
 }
-:root[data-theme="dark"] .jump-menu-btn:hover {
-  background: rgba(22, 33, 27, 0.9);
+body.modern-ui .jump button {
+  border: 0;
+  background: transparent;
 }
-.jump-wrapper .jump {
-  flex: 1;
-  min-width: 0;
+body.modern-ui .jump button:hover {
+  background: rgba(0, 0, 0, 0.05);
 }
-/* Masking gradient so scrollable tabs fade gracefully on the edges */
-body.modern-ui .jump {
-  mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 24px), transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 24px), transparent);
+:root[data-theme="dark"] body.modern-ui .jump button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+body.modern-ui .jump button.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 3px 12px rgba(30, 107, 87, 0.35);
 }
 
-/* Jump Popup Drawer */
-.jump-drawer {
-  position: absolute;
-  top: calc(100% + 10px);
-  left: 0;
-  width: 270px;
+/* Fintech Mobile Bottom Navigation Bar (Thumb Zone) */
+.fintech-bottom-bar {
+  display: none;
+}
+@media (max-width: 768px) {
+  body {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 76px) !important;
+  }
+  .jump-bar-container {
+    display: none; /* replaced by thumb-friendly bottom bar on mobile */
+  }
+  .fintech-bottom-bar {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 999;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    padding: 6px 8px calc(env(safe-area-inset-bottom, 0px) + 6px);
+    justify-content: space-around;
+    align-items: center;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+  }
+  body.modern-ui .fintech-bottom-bar {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(32px) saturate(200%);
+    -webkit-backdrop-filter: blur(32px) saturate(200%);
+    border-top: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.1);
+  }
+  :root[data-theme="dark"] body.modern-ui .fintech-bottom-bar {
+    background: rgba(18, 25, 21, 0.85);
+    border-top-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45);
+  }
+  .bnav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    background: transparent;
+    border: 0;
+    color: var(--muted);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: 12px;
+    transition: all 0.15s ease;
+    flex: 1;
+    max-width: 72px;
+  }
+  .bnav-icon {
+    font-size: 18px;
+    line-height: 1;
+  }
+  .bnav-item.active {
+    color: var(--accent);
+  }
+  .bnav-item.active .bnav-icon {
+    transform: translateY(-1px) scale(1.1);
+  }
+}
+
+/* Full Drawer Bottom Sheet Modal */
+.fintech-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 10000;
+  transition: opacity 0.25s ease;
+}
+.fintech-drawer {
+  position: fixed;
+  z-index: 10001;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 20px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.08);
-  padding: 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.25);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  z-index: 1000;
-  animation: drawerIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: drawerSlideUp 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-body.modern-ui .jump-drawer {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(32px) saturate(200%);
-  -webkit-backdrop-filter: blur(32px) saturate(200%);
+@keyframes drawerSlideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+/* Desktop / Tablet Modal Popover from Top Left */
+@media (min-width: 769px) {
+  .fintech-drawer {
+    top: 80px;
+    left: max(20px, calc(50% - 540px + 20px));
+    width: 380px;
+    max-height: 80vh;
+    border-radius: 24px;
+    padding: 16px 20px 20px;
+  }
+  .fdrawer-handle { display: none; }
+}
+/* Mobile Bottom Sheet */
+@media (max-width: 768px) {
+  .fintech-drawer {
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-radius: 28px 28px 0 0;
+    border-bottom: 0;
+    max-height: 82vh;
+    padding: 12px 18px calc(env(safe-area-inset-bottom, 0px) + 20px);
+  }
+  .fdrawer-handle {
+    width: 36px;
+    height: 4px;
+    background: var(--line);
+    border-radius: 4px;
+    margin: 0 auto 12px;
+  }
+}
+body.modern-ui .fintech-drawer {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(36px) saturate(200%);
+  -webkit-backdrop-filter: blur(36px) saturate(200%);
   border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.9);
 }
-:root[data-theme="dark"] body.modern-ui .jump-drawer {
-  background: rgba(20, 29, 24, 0.85);
+:root[data-theme="dark"] body.modern-ui .fintech-drawer {
+  background: rgba(20, 28, 23, 0.92);
   border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
 }
-@keyframes drawerIn {
-  from { opacity: 0; transform: translateY(-8px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-.jump-drawer-head {
+.fdrawer-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 4px 8px 6px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
+  margin-bottom: 10px;
 }
-.jump-drawer-close {
-  background: transparent;
-  border: 0;
-  color: var(--muted);
+.fdrawer-title {
+  font-family: var(--display);
+  font-weight: 700;
   font-size: 16px;
-  cursor: pointer;
-  padding: 2px 6px;
-  border-radius: 6px;
-}
-.jump-drawer-close:hover {
-  background: rgba(0, 0, 0, 0.06);
   color: var(--fg);
 }
-.jump-drawer-list {
+.fdrawer-close {
+  background: var(--sunk);
+  border: 0;
+  color: var(--muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  transition: all 0.15s ease;
+}
+.fdrawer-close:hover {
+  background: var(--line);
+  color: var(--fg);
+}
+.fdrawer-grid {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
+  overflow-y: auto;
+  max-height: calc(75vh - 70px);
 }
-.jump-drawer-list button {
+.fdrawer-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: 100%;
+  gap: 14px;
   padding: 10px 12px;
-  border-radius: 12px;
+  border-radius: 14px;
   border: 0;
   background: transparent;
   color: var(--fg);
   font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  text-align: left;
   cursor: pointer;
+  text-align: left;
   transition: all 0.15s ease;
 }
-.jump-drawer-list button:hover {
+.fdrawer-item:hover {
   background: var(--accent-soft);
-  color: var(--accent);
 }
-.jump-drawer-list button .jd-ico {
-  font-size: 16px;
-  width: 22px;
-  text-align: center;
+.fdrawer-item .fd-icon {
+  font-size: 22px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--sunk);
+  display: grid;
+  place-items: center;
+  flex: none;
 }
+body.modern-ui .fdrawer-item .fd-icon {
+  background: rgba(255, 255, 255, 0.5);
+}
+:root[data-theme="dark"] body.modern-ui .fdrawer-item .fd-icon {
+  background: rgba(255, 255, 255, 0.08);
+}
+.fdrawer-item .fd-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.fdrawer-item .fd-title {
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--fg);
+}
+.fdrawer-item .fd-desc {
+  font-size: 12px;
+  color: var(--muted);
+}
+
 
 body.modern-ui section.card {
   background: var(--glass-bg);
@@ -1160,11 +1353,17 @@ body.modern-ui .early-btn{background:rgba(255,255,255,0.4);border-color:rgba(255
 </div>
 
 <div class="wrap" id="mainApp" style="display:none">
-  <header>
-    <div>
-      <div class="eyebrow">Личные финансы · тенге</div>
-      <h1>План закрытия долгов</h1>
-      <p class="lede">Внесите кредиты, карты и рассрочки. Страница посчитает, в каком порядке их гасить и когда вы станете свободны от долгов.</p>
+  <header class="app-header">
+    <div class="app-brand">
+      <button type="button" class="nav-drawer-btn" id="headerMenuBtn" aria-label="Меню всех разделов" title="Все разделы">
+        <span class="hamb-line"></span>
+        <span class="hamb-line"></span>
+        <span class="hamb-line"></span>
+      </button>
+      <div class="brand-text">
+        <div class="eyebrow">Личные финансы · тенге</div>
+        <h1>План закрытия долгов</h1>
+      </div>
     </div>
     <div class="savebox">
       <div class="auth-user" id="authUser" hidden>
@@ -1179,31 +1378,27 @@ body.modern-ui .early-btn{background:rgba(255,255,255,0.4);border-color:rgba(255
       <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Переключить тему (Светлая / Тёмная)" aria-label="Переключить тему">
         <span class="theme-icon sun-icon" aria-hidden="true">☀️</span>
         <span class="theme-icon moon-icon" aria-hidden="true">🌙</span>
-        <span class="theme-lbl">Тёмная тема</span>
+        <span class="theme-lbl">Тема</span>
       </button>
       <div class="ui-mode-toggle" id="uiModeToggle" title="Переключить вид интерфейса">
-        <span class="ui-mode-lbl">Дизайн:</span>
         <div class="ui-pill-group">
-          <button type="button" class="ui-pill-btn" id="btnUiOld">Классический</button>
-          <button type="button" class="ui-pill-btn active" id="btnUiModern">Современный ✨</button>
+          <button type="button" class="ui-pill-btn" id="btnUiOld" title="Классический">Классика</button>
+          <button type="button" class="ui-pill-btn active" id="btnUiModern" title="Современный">Стекло ✨</button>
         </div>
       </div>
       <div class="save" id="saveState"><span class="dot"></span><span id="saveText">Загрузка…</span></div>
-      <button class="btn" type="button" id="saveNow">Сохранить</button>
+      <button class="btn save-btn" type="button" id="saveNow">Сохранить</button>
     </div>
   </header>
+  <p class="lede">Внесите кредиты, карты и рассрочки. Страница посчитает, в каком порядке их гасить и когда вы станете свободны от долгов.</p>
 
   <div class="banner" id="sampleBanner" hidden>
     <p><b>Сейчас показан пример с выдуманными цифрами.</b> Впишите свои цифры поверх примера или начните с чистого листа. После первого изменения всё сохранится автоматически.</p>
     <button class="btn" id="clearSample" type="button">Начать с чистого листа</button>
   </div>
 
-  <div class="jump-wrapper">
-    <button type="button" class="jump-menu-btn" id="jumpMenuBtn" aria-label="Меню разделов" title="Все разделы меню">
-      <span class="hamb-line"></span>
-      <span class="hamb-line"></span>
-      <span class="hamb-line"></span>
-    </button>
+  <!-- Sticky Segmented Navigation Pills -->
+  <div class="jump-bar-container">
     <nav class="jump" id="jumpNav" aria-label="Разделы страницы">
       <button type="button" data-to="summary">Итог</button>
       <button type="button" data-to="freedomCard">Свобода</button>
@@ -1214,21 +1409,73 @@ body.modern-ui .early-btn{background:rgba(255,255,255,0.4);border-color:rgba(255
       <button type="button" data-to="victoriesCard">Победы 🏆</button>
       <button type="button" data-to="planCard">План</button>
     </nav>
-    <div class="jump-drawer" id="jumpDrawer" hidden>
-      <div class="jump-drawer-head">
-        <span>Разделы страницы</span>
-        <button type="button" class="jump-drawer-close" id="jumpDrawerClose" aria-label="Закрыть меню">✕</button>
-      </div>
-      <div class="jump-drawer-list">
-        <button type="button" data-to="summary"><span class="jd-ico">📊</span>Итог и показатели</button>
-        <button type="button" data-to="freedomCard"><span class="jd-ico">🕊️</span>Свобода от долгов</button>
-        <button type="button" data-to="adviceCard"><span class="jd-ico">🎯</span>Что гасить досрочно</button>
-        <button type="button" data-to="budgetCard"><span class="jd-ico">💵</span>Бюджет на месяц</button>
-        <button type="button" data-to="spendCard"><span class="jd-ico">📉</span>Аналитика расходов</button>
-        <button type="button" data-to="debtsCard"><span class="jd-ico">💳</span>Мои долги</button>
-        <button type="button" data-to="victoriesCard"><span class="jd-ico">🏆</span>Мои победы (Архив)</button>
-        <button type="button" data-to="planCard"><span class="jd-ico">📅</span>План и график выплат</button>
-      </div>
+  </div>
+
+  <!-- Fintech Mobile Bottom Navigation Bar (Thumb Zone) -->
+  <nav class="fintech-bottom-bar" id="bottomNav" aria-label="Мобильная навигация">
+    <button type="button" class="bnav-item active" data-to="summary">
+      <span class="bnav-icon">📊</span>
+      <span class="bnav-label">Итог</span>
+    </button>
+    <button type="button" class="bnav-item" data-to="budgetCard">
+      <span class="bnav-icon">💵</span>
+      <span class="bnav-label">Бюджет</span>
+    </button>
+    <button type="button" class="bnav-item" data-to="debtsCard">
+      <span class="bnav-icon">💳</span>
+      <span class="bnav-label">Долги</span>
+    </button>
+    <button type="button" class="bnav-item" data-to="victoriesCard">
+      <span class="bnav-icon">🏆</span>
+      <span class="bnav-label">Победы</span>
+    </button>
+    <button type="button" class="bnav-item" id="bottomMoreBtn">
+      <span class="bnav-icon">☰</span>
+      <span class="bnav-label">Ещё</span>
+    </button>
+  </nav>
+
+  <!-- Fintech Full Drawer Sheet / Menu Modal -->
+  <div class="fintech-drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <div class="fintech-drawer" id="fintechDrawer" hidden>
+    <div class="fdrawer-handle"></div>
+    <div class="fdrawer-header">
+      <span class="fdrawer-title">Навигация по разделам</span>
+      <button type="button" class="fdrawer-close" id="drawerCloseBtn" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="fdrawer-grid">
+      <button type="button" class="fdrawer-item" data-to="summary">
+        <span class="fd-icon">📊</span>
+        <div class="fd-info"><span class="fd-title">Итог и свобода</span><span class="fd-desc">Главные финансовые показатели</span></div>
+      </button>
+      <button type="button" class="fdrawer-item" data-to="freedomCard">
+        <span class="fd-icon">🕊️</span>
+        <div class="fd-info"><span class="fd-title">Свобода от долгов</span><span class="fd-desc">Расчёт срока и распределение</span></div>
+      </button>
+      <button type="button" class="fdrawer-item" data-to="adviceCard">
+        <span class="fd-icon">🎯</span>
+        <div class="fd-info"><span class="fd-title">Что гасить досрочно</span><span class="fd-desc">Выгоднейший кредит для доплаты</span></div>
+      </button>
+      <button type="button" class="fdrawer-item" data-to="budgetCard">
+        <span class="fd-icon">💵</span>
+        <div class="fd-info"><span class="fd-title">Бюджет на месяц</span><span class="fd-desc">Доходы, расходы и резерв</span></div>
+      </button>
+      <button type="button" class="fdrawer-item" data-to="spendCard">
+        <span class="fd-icon">📉</span>
+        <div class="fd-info"><span class="fd-title">Аналитика трат</span><span class="fd-desc">Подписки и оптимизация расходов</span></div>
+      </button>
+      <button type="button" class="fdrawer-item" data-to="debtsCard">
+        <span class="fd-icon">💳</span>
+        <div class="fd-info"><span class="fd-title">Мои долги</span><span class="fd-desc">Список кредитов и договоров</span></div>
+      </button>
+      <button type="button" class="fdrawer-item" data-to="victoriesCard">
+        <span class="fd-icon">🏆</span>
+        <div class="fd-info"><span class="fd-title">Мои победы</span><span class="fd-desc">Архив закрытых кредитов</span></div>
+      </button>
+      <button type="button" class="fdrawer-item" data-to="planCard">
+        <span class="fd-icon">📅</span>
+        <div class="fd-info"><span class="fd-title">Стратегия и план</span><span class="fd-desc">График выплат по месяцам</span></div>
+      </button>
     </div>
   </div>
 
@@ -2712,30 +2959,39 @@ function applyTheme(theme) {
 }
 initTheme();
 
-// Jump Navigation Drawer & Active Tab Auto-Scroll
+// Fintech Navigation (App Header Menu, Sticky Pills, Mobile Bottom Nav & Full Drawer)
 function initJumpNav() {
-  const menuBtn = $('jumpMenuBtn');
-  const drawer = $('jumpDrawer');
-  const drawerClose = $('jumpDrawerClose');
+  const headerBtn = $('headerMenuBtn');
+  const bottomMoreBtn = $('bottomMoreBtn');
+  const drawer = $('fintechDrawer');
+  const backdrop = $('drawerBackdrop');
+  const drawerClose = $('drawerCloseBtn');
   const jumpNav = $('jumpNav');
 
-  if (menuBtn && drawer) {
-    menuBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      drawer.hidden = !drawer.hidden;
-    });
-    if (drawerClose) {
-      drawerClose.addEventListener('click', () => { drawer.hidden = true; });
+  function openDrawer() {
+    if (drawer && backdrop) {
+      drawer.hidden = false;
+      backdrop.hidden = false;
     }
-    document.addEventListener('click', (e) => {
-      if (!drawer.hidden && !drawer.contains(e.target) && e.target !== menuBtn) {
-        drawer.hidden = true;
-      }
-    });
-    drawer.querySelectorAll('button[data-to]').forEach(b => {
-      b.addEventListener('click', () => {
-        drawer.hidden = true;
-        const target = $(b.dataset.to);
+  }
+  function closeDrawer() {
+    if (drawer && backdrop) {
+      drawer.hidden = true;
+      backdrop.hidden = true;
+    }
+  }
+
+  if (headerBtn) headerBtn.addEventListener('click', openDrawer);
+  if (bottomMoreBtn) bottomMoreBtn.addEventListener('click', openDrawer);
+  if (drawerClose) drawerClose.addEventListener('click', closeDrawer);
+  if (backdrop) backdrop.addEventListener('click', closeDrawer);
+
+  // Drawer items navigation
+  if (drawer) {
+    drawer.querySelectorAll('[data-to]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        closeDrawer();
+        const target = $(btn.dataset.to);
         if (target) {
           target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
@@ -2743,7 +2999,7 @@ function initJumpNav() {
     });
   }
 
-  // Auto-scroll active pill into view so it never gets clipped or lost to the right
+  // Desktop/Tablet Segmented Pills
   const navButtons = document.querySelectorAll('#jumpNav button');
   navButtons.forEach(b => {
     b.addEventListener('click', () => {
@@ -2753,13 +3009,25 @@ function initJumpNav() {
     });
   });
 
-  const ids = [...navButtons].map(b => b.dataset.to);
-  const mark = () => {
-    let cur = ids[0];
-    ids.forEach(id => {
-      const el = $(id);
-      if (el && el.getBoundingClientRect().top < 140) cur = id;
+  // Mobile Bottom Bar items
+  const bnavButtons = document.querySelectorAll('#bottomNav button[data-to]');
+  bnavButtons.forEach(b => {
+    b.addEventListener('click', () => {
+      const el = $(b.dataset.to);
+      if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     });
+  });
+
+  // Active section tracking on scroll
+  const sectionIds = ['summary', 'freedomCard', 'adviceCard', 'budgetCard', 'spendCard', 'debtsCard', 'victoriesCard', 'planCard'];
+  const mark = () => {
+    let cur = sectionIds[0];
+    sectionIds.forEach(id => {
+      const el = $(id);
+      if (el && el.getBoundingClientRect().top < 180) cur = id;
+    });
+
+    // Update desktop pills
     navButtons.forEach(b => {
       const isActive = b.dataset.to === cur;
       if (isActive && !b.classList.contains('on') && jumpNav) {
@@ -2767,7 +3035,13 @@ function initJumpNav() {
       }
       b.classList.toggle('on', isActive);
     });
+
+    // Update bottom nav active indicator
+    bnavButtons.forEach(b => {
+      b.classList.toggle('active', b.dataset.to === cur);
+    });
   };
+
   window.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
   mark();
 }
