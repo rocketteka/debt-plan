@@ -1387,6 +1387,12 @@ body.modern-ui .early-btn{background:rgba(255,255,255,0.4);border-color:rgba(255
           <button type="button" id="signOutBtn">Выйти</button>
         </div>
       </div>
+      <div class="ui-mode-toggle" id="langToggle" title="Переключить язык / Switch language">
+        <div class="ui-pill-group">
+          <button type="button" class="ui-pill-btn active" id="btnLangRu">RU</button>
+          <button type="button" class="ui-pill-btn" id="btnLangEn">EN</button>
+        </div>
+      </div>
       <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Переключить тему (Светлая / Тёмная)" aria-label="Переключить тему">
         <span class="theme-icon sun-icon" aria-hidden="true">☀️</span>
         <span class="theme-icon moon-icon" aria-hidden="true">🌙</span>
@@ -1662,6 +1668,9 @@ const COLORS=['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'];
 const TYPES=['Потребкредит','Кредитная карта','Рассрочка','Микрозайм (МФО)','Автокредит','Ипотека','Долг частному лицу','Другое'];
 const MONTHS=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
 const MONTHS_FULL=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const MONTHS_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTHS_FULL_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let currentLang=(()=>{try{return localStorage.getItem('debt-plan-lang')==='en'?'en':'ru'}catch(e){return 'ru'}})();
 const uid=()=>Math.random().toString(36).slice(2,9);
 const pct=x=>(Math.round(+x*100)/100).toLocaleString('ru-RU');
 const rateFor=d=>{const a=d.contract&&d.contract.analysis;return a&&a.nominalRate!=null?a.nominalRate:n(d.rate)};
@@ -1679,11 +1688,15 @@ const $=id=>document.getElementById(id);
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const n=v=>{const x=parseFloat(v);return isFinite(x)&&x>0?x:0};
 const fmt=v=>Math.round(v).toLocaleString('ru-RU').replace(/,/g,' ')+' ₸';
-const fmtShort=v=>v>=1e6?(v/1e6).toLocaleString('ru-RU',{maximumFractionDigits:1})+' млн':v>=1e3?Math.round(v/1e3)+' тыс':Math.round(v)+'';
+const fmtShort=v=>currentLang==='en'
+  ?(v>=1e6?(v/1e6).toLocaleString('en-US',{maximumFractionDigits:1})+'M':v>=1e3?Math.round(v/1e3)+'k':Math.round(v)+'')
+  :(v>=1e6?(v/1e6).toLocaleString('ru-RU',{maximumFractionDigits:1})+' млн':v>=1e3?Math.round(v/1e3)+' тыс':Math.round(v)+'');
 const start=(()=>{const d=new Date();return {y:d.getFullYear(),m:d.getMonth()+1}})(); // first payment = next month
-const monthLabel=(k,full)=>{const t=start.m+k-1;const y=start.y+Math.floor(t/12);const m=((t%12)+12)%12;return full?MONTHS_FULL[m]+' '+y:MONTHS[m]+' '+y};
+const monthLabel=(k,full)=>{const t=start.m+k-1;const y=start.y+Math.floor(t/12);const m=((t%12)+12)%12;const arr=currentLang==='en'?(full?MONTHS_FULL_EN:MONTHS_EN):(full?MONTHS_FULL:MONTHS);return arr[m]+' '+y};
 const plural=(k,a,b,c)=>{const m10=k%10,m100=k%100;return m10==1&&m100!=11?a:m10>=2&&m10<=4&&(m100<10||m100>=20)?b:c};
-const dur=k=>{const y=Math.floor(k/12),m=k%12;const p=[];if(y)p.push(y+' '+plural(y,'год','года','лет'));if(m)p.push(m+' '+plural(m,'месяц','месяца','месяцев'));return p.join(' ')||'0 месяцев'};
+const dur=k=>{const y=Math.floor(k/12),m=k%12;const p=[];
+  if(currentLang==='en'){if(y)p.push(y+' '+(y===1?'yr':'yrs'));if(m)p.push(m+' '+(m===1?'mo':'mos'));return p.join(' ')||'0 mos'}
+  if(y)p.push(y+' '+plural(y,'год','года','лет'));if(m)p.push(m+' '+plural(m,'месяц','месяца','месяцев'));return p.join(' ')||'0 месяцев'};
 
 function valid(){return S.debts.filter(d=>n(d.bal)>0)}
 function sumMin(){return valid().reduce((a,d)=>a+n(d.min),0)}
@@ -1999,6 +2012,7 @@ function render(){
   renderOrder(res);
   renderCompare(extra,base);
   rowWarnings();
+  if(currentLang==='en'&&typeof translateTree==='function')translateTree(document.body);
 }
 
 function drawChart(res,cmp){
@@ -3171,6 +3185,252 @@ function applyUiMode(mode) {
   }
 }
 initUiMode();
+
+// Language Switcher (RU / EN)
+const LANG_KEY = 'debt-plan-lang';
+const EN_EXACT = {
+  'Личные финансы · тенге': 'Personal Finance · KZT',
+  'План закрытия долгов': 'Debt Payoff Plan',
+  'Внесите кредиты, карты и рассрочки. Страница посчитает, в каком порядке их гасить и когда вы станете свободны от долгов.': 'Add your loans, cards, and installments. This page calculates the best payoff order and your debt-free date.',
+  '🎓 Пройти обучение': '🎓 Restart tour',
+  'Выйти': 'Sign out',
+  'Тема': 'Theme',
+  'Тёмная тема': 'Dark mode',
+  'Светлая тема': 'Light mode',
+  'Классика': 'Classic',
+  'Стекло ✨': 'Glass ✨',
+  'Классический': 'Classic',
+  'Современный ✨': 'Modern ✨',
+  'Загрузка…': 'Loading…',
+  'Сохранить': 'Save',
+  'Сохраняю…': 'Saving…',
+  'Сейчас показан пример с выдуманными цифрами.': 'Showing sample data with fictional numbers.',
+  'Впишите свои цифры поверх примера или начните с чистого листа. После первого изменения всё сохранится автоматически.': 'Enter your own numbers or start fresh. Everything saves automatically after your first edit.',
+  'Начать с чистого листа': 'Start fresh',
+  'Итог': 'Summary',
+  'Свобода': 'Freedom',
+  'Что гасить': 'Pay First',
+  'Бюджет': 'Budget',
+  'Расходы': 'Spending',
+  'Долги': 'Debts',
+  'Победы 🏆': 'Victories 🏆',
+  'Победы': 'Victories',
+  'План': 'Plan',
+  'Ещё': 'More',
+  'Навигация по разделам': 'Navigation',
+  'Итог и свобода': 'Summary & Overview',
+  'Главные финансовые показатели': 'Key financial metrics',
+  'Свобода от долгов': 'Debt Freedom',
+  'Расчёт срока и распределение': 'Timeline & allocation',
+  'Что гасить досрочно': 'What to Pay Early',
+  'Выгоднейший кредит для доплаты': 'Best loan for extra payments',
+  'Бюджет на месяц': 'Monthly Budget',
+  'Доходы, расходы и резерв': 'Income, expenses & reserve',
+  'Аналитика трат': 'Spending Analytics',
+  'Подписки и оптимизация расходов': 'Subscriptions & savings',
+  'Мои долги': 'My Debts',
+  'Список кредитов и договоров': 'Loans & contracts list',
+  'Мои победы': 'My Victories',
+  'Мои победы 🏆': 'My Victories 🏆',
+  'Архив закрытых кредитов': 'Archive of paid-off loans',
+  'Стратегия и план': 'Strategy & Plan',
+  'График выплат по месяцам': 'Monthly payoff chart',
+  'Свободные деньги из бюджета — сразу на долги': 'Free budget money — straight to debts',
+  'Месяц за месяцем': 'Month by month',
+  'Сколько остаётся после обязательных трат': 'What remains after essential expenses',
+  'Доходы': 'Income',
+  'Зарплата, ₸': 'Salary, ₸',
+  '+ Добавить источник дохода': '+ Add income source',
+  'Расходы': 'Expenses',
+  'Жильё, еда, транспорт, связь и другие траты — каждая отдельной статьёй.': 'Housing, food, transport, telecom, and other expenses — each as a separate item.',
+  '+ Добавить статью расходов': '+ Add expense item',
+  'Подписки': 'Subscriptions',
+  '+ Добавить подписку': '+ Add subscription',
+  'Резерв на непредвиденное, ₸': 'Emergency reserve, ₸',
+  'не идёт на погашение': 'excluded from payoff',
+  'Аналитика расходов': 'Spending Analytics',
+  'Куда уходят деньги и где их найти для досрочного погашения': 'Where your money goes and how to free up cash for early payoff',
+  'Куда распределяется доход за месяц': 'Monthly income breakdown',
+  'Что даст отказ от лишнего': 'Impact of cutting extras',
+  'ГЭСВ — годовая эффективная ставка из договора. Загрузите PDF договора, и Claude найдёт её сам.': 'APR — annual effective rate from your contract. Upload a PDF contract to parse it automatically.',
+  'Банк / название': 'Bank / Name',
+  'Вид': 'Type',
+  'Остаток, ₸': 'Balance, ₸',
+  'ГЭСВ, %': 'APR, %',
+  'Платёж/мес, ₸': 'Monthly, ₸',
+  'Просрочка': 'Overdue',
+  'просрочка': 'overdue',
+  'Договор': 'Contract',
+  '+ Добавить долг': '+ Add debt',
+  '+ Добавить долг Kaspi': '+ Add Kaspi debt',
+  'Добавить': 'Add',
+  'Разобран': 'Parsed',
+  'Закрыл досрочно': 'Paid off early',
+  'Потребкредит': 'Personal loan',
+  'Потребкредиты': 'Personal loans',
+  'Кредитная карта': 'Credit card',
+  'Кредитные карты': 'Credit cards',
+  'Рассрочка': 'Installment',
+  'Рассрочки': 'Installments',
+  'Микрозайм (МФО)': 'Microfinance (MFO)',
+  'Микрозаймы': 'Microfinance',
+  'Автокредит': 'Auto loan',
+  'Автокредиты': 'Auto loans',
+  'Ипотека': 'Mortgage',
+  'Долг частному лицу': 'Personal debt',
+  'Долги частным лицам': 'Personal debts',
+  'Другое': 'Other',
+  'гасить досрочно здесь': 'pay early here',
+  'Закрытые и досрочно погашенные кредиты. Каждый закрытый долг освобождает бюджет и приближает финансовую свободу!': 'Paid-off and early-closed loans. Every closed debt frees up your budget and brings financial freedom closer!',
+  'Пока нет закрытых долгов в архиве.': 'No closed debts in the archive yet.',
+  'Когда вы полностью погасите кредит досрочно, нажмите кнопку «Закрыл досрочно» в списке долгов — он переместится сюда в вашу копилку побед!': 'When you pay off a loan early, click "Paid off early" in the debts list — it will move here to your victories!',
+  'Побед над долгами': 'Debts conquered',
+  'Сумма закрытых кредитов': 'Total debt paid off',
+  'Освободилось в бюджете': 'Freed up in budget',
+  'Вернуть из архива': 'Restore',
+  'Как гасить': 'Payoff Strategy',
+  'Лавина — сначала дорогие': 'Avalanche — highest APR first',
+  'Снежный ком — сначала мелкие': 'Snowball — smallest balance first',
+  'Свобода — все свободные деньги': 'Freedom — all free cash',
+  'Порядок закрытия': 'Payoff Order',
+  'Сравнение стратегий': 'Strategy Comparison',
+  'Одинаковая сумма в месяц, разный порядок': 'Same monthly budget, different order',
+  'Резервная копия': 'Backup',
+  'Данные сохраняются сами. Копия в файле — на случай, если захотите перенести их или подстраховаться.': 'Your data saves automatically. Download a file backup to transfer or keep a safe copy.',
+  'Скачать копию (.json)': 'Download backup (.json)',
+  'Восстановить из файла': 'Restore from file',
+  'Общий долг': 'Total Debt',
+  'Переплата': 'Total Interest',
+  'Нагрузка на доход': 'Debt-to-Income',
+  'Внесите долги ниже': 'Add debts below',
+  'не наступит': 'never',
+  'платежи меньше процентов': 'payments below interest',
+  'по выбранному плану': 'by selected plan',
+  'Свободно после расходов и минимальных платежей': 'Free after expenses & minimum payments',
+  'Чем больше, тем быстрее. Оставьте немного на жизнь, чтобы не сорваться и не взять новый долг.': 'The more you add, the faster you finish. Leave enough for living so you stay on track.',
+  'Денег не хватает даже на минимальные платежи. Сократите расходы, найдите доп. доход или обратитесь в банк за реструктуризацией — это лучше просрочки.': 'Not enough to cover minimum payments. Cut expenses, add income, or ask your bank for restructuring.',
+  'Свободные деньги направляйте сюда': 'Direct extra money here',
+  'Этот долг стоит вам': 'This debt costs you',
+  'Досрочный платёж сюда — это как вклад': 'Early payoff here is like a deposit',
+  'гарантированно и без риска': 'guaranteed & risk-free',
+  'По текущему плану закроется': 'Paid off under current plan',
+  'Все долги': 'All debts',
+  'Показать на графике': 'Show on chart',
+  'Этот план уже применён в бюджете.': 'This plan is already applied to your budget.',
+  'Рассрочки 0% в плане гасятся последними — их можно просто платить по графику.': '0% installments are paid last — just pay them on schedule.',
+  'Пока нет ни одного долга. Нажмите «Добавить долг» и внесите первый кредит.': 'No debts yet. Click "+ Add debt" to add your first loan.',
+  'Войти через Google': 'Sign in with Google',
+  'Продолжить без входа': 'Continue without signing in',
+  'Данные хранятся только в вашем браузере': 'Data is stored locally in your browser',
+  'Пример — не сохранён': 'Sample — not saved',
+  'Из этого браузера': 'From this browser',
+  'Закрыть в первую очередь: просрочка и пени': 'Pay first: overdue & penalties',
+  'Гасить досрочно в первую очередь': 'Pay early first',
+  'история изменений': 'changelog',
+  'Отмена': 'Cancel',
+  'Рассчитать и добавить': 'Calculate & add',
+  'Сколько стоит каждый долг в день (только проценты)': 'Daily interest cost per debt',
+  'Если внести досрочно': 'Extra lump sum payment',
+  'Без названия': 'Untitled'
+};
+
+const EN_PATTERNS = [
+  [/^через (.+)$/, 'in $1'],
+  [/^(\d+)\s+долг(?:а|ов)?\s+·\s+средняя ставка\s+([\d.,]+)%$/, '$1 debts · avg APR $2%'],
+  [/^экономия (.+) против минимума$/, 'saves $1 vs minimum'],
+  [/^минимальные платежи (.+)$/, 'min payments $1'],
+  [/^Сколько добавлять сверх минимума:\s*$/, 'Extra above minimum: '],
+  [/^Направлять на долги\s*$/, 'Direct to debts '],
+  [/^\s*свободных денег$/, ' of free cash'],
+  [/^Рекомендация на (.+)$/, 'Recommendation for $1'],
+  [/^Свободные деньги направляйте в «$/, 'Direct extra money to "'],
+  [/^(.+) в день$/, '$1 / day'],
+  [/^≈(.+) в месяц только процентами$/, '≈$1/mo in interest alone'],
+  [/^под ([\d.,]+)% годовых$/, 'at $1% APR'],
+  [/^и освободит (.+) в месяц для следующего долга$/, '& frees $1/mo for the next debt'],
+  [/^Что сэкономят (.+), внесённые досрочно$/, 'Savings from $1 paid early'],
+  [/^Доплачивать (.+) в месяц$/, 'Pay extra $1/mo'],
+  [/^осталось (.+)$/, '$1 left'],
+  [/^— долгов больше нет$/, '— debt free!'],
+  [/^был платёж (.+)\/мес$/, 'was $1/mo'],
+  [/^Сохранено в (.+)$/, 'Saved at $1'],
+  [/^Сохранено в этом браузере в (.+)$/, 'Saved locally at $1'],
+  [/^Сохранено только в этом браузере$/, 'Saved locally only'],
+  [/^(\d+)\s+долг(?:а|ов)?$/, '$1 debts'],
+  [/^ · (.+)\/мес$/, ' · $1/mo'],
+  [/^(.+) \/ день$/, '$1 / day'],
+  [/^(.+) · −(\d+) мес\.$/, '$1 · −$2 mo'],
+  [/^Версия (\d+)$/, 'Version $1'],
+  [/^Например: (.+)$/, 'e.g. $1']
+];
+
+function translateStr(s) {
+  if (!s) return s;
+  const trimmed = s.trim();
+  if (!trimmed) return s;
+  if (EN_EXACT[trimmed]) return s.replace(trimmed, EN_EXACT[trimmed]);
+  for (const [re, rep] of EN_PATTERNS) {
+    if (re.test(trimmed)) return s.replace(trimmed, trimmed.replace(re, rep));
+  }
+  return s;
+}
+
+function translateTree(root) {
+  if (!root) return;
+  const toEn = currentLang === 'en';
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+  let node;
+  while ((node = walker.nextNode())) {
+    const p = node.parentElement;
+    if (!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE') continue;
+    if (toEn) {
+      if (node._origRu === undefined) node._origRu = node.nodeValue;
+      const tr = translateStr(node._origRu);
+      if (node.nodeValue !== tr) node.nodeValue = tr;
+    } else if (node._origRu !== undefined) {
+      if (node.nodeValue !== node._origRu) node.nodeValue = node._origRu;
+    }
+  }
+  root.querySelectorAll('[placeholder],[title]').forEach(el => {
+    ['placeholder', 'title'].forEach(attr => {
+      const val = el.getAttribute(attr);
+      if (!val) return;
+      const key = '_origRu_' + attr;
+      if (toEn) {
+        if (el[key] === undefined) el[key] = val;
+        const tr = translateStr(el[key]);
+        if (val !== tr) el.setAttribute(attr, tr);
+      } else if (el[key] !== undefined) {
+        if (val !== el[key]) el.setAttribute(attr, el[key]);
+      }
+    });
+  });
+}
+
+function applyLang(lang, rerender = true) {
+  currentLang = lang === 'en' ? 'en' : 'ru';
+  try { localStorage.setItem(LANG_KEY, currentLang); } catch (e) {}
+  document.documentElement.lang = currentLang;
+  const bRu = $('btnLangRu'), bEn = $('btnLangEn');
+  if (bRu && bEn) {
+    bRu.classList.toggle('active', currentLang === 'ru');
+    bEn.classList.toggle('active', currentLang === 'en');
+  }
+  document.title = currentLang === 'en' ? 'Debt Payoff Plan' : 'План закрытия долгов';
+  if (rerender && loaded) {
+    renderRows();
+    render();
+  }
+  translateTree(document.body);
+}
+
+function initLang() {
+  const bRu = $('btnLangRu'), bEn = $('btnLangEn');
+  if (bRu) bRu.addEventListener('click', () => applyLang('ru', true));
+  if (bEn) bEn.addEventListener('click', () => applyLang('en', true));
+  applyLang(currentLang, false);
+}
+initLang();
 
 function boot(){
   try{const raw=localStorage.getItem(LS);if(raw)applyLoaded(JSON.parse(raw))}catch(e){}
