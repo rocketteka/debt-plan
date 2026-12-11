@@ -2249,25 +2249,35 @@ function renderAdvice(res){
   if(tr){const gt=tr.closest('.dgroup');if(gt)gt.querySelector('.dgtarget').hidden=false}
   if(tr){tr.classList.add('target');const b=tr.querySelector('.tbadge');if(b){b.hidden=false;b.textContent=best.d.overdue?'Закрыть в первую очередь: просрочка и пени':'Гасить досрочно в первую очередь'}}
 
+  const en=currentLang==='en';
   const zero=rows.filter(r=>r.rate===0&&n(r.d.bal)>0);
-  const why=best.d.overdue
-    ?`По нему есть просрочка, а пени обычно стоят дороже любой ставки. Пока она не закрыта, долг растёт быстрее всех остальных.`
-    :`Это самый дорогой из ваших долгов: <b>${pct(best.rate)}% годовых</b>${second?`, против ${pct(second.rate)}% у следующего`:''}. Каждый тенге, внесённый сюда досрочно, перестаёт приносить банку проценты по самой высокой ставке.`;
-  $('verdict').innerHTML=`<div class="verdict"><span class="eyebrow">Рекомендация на ${fdate(todayISO())}</span>
-    <h3>Свободные деньги направляйте в «<button type="button" class="debt-link" data-goto="${best.d.id}" title="Перейти к долгу">${nm(best)}</button>»</h3>
-    <p>${why}${best.save!=null&&L>0?` ${fmt(L)} досрочно сэкономят здесь <b>≈${fmt(best.save)}</b> процентов${best.cut?` и закроют долг на <b>${dur(best.cut)}</b> раньше`:''}${second&&second.save!=null?`, а в «<button type="button" class="debt-link" data-goto="${second.d.id}" title="Перейти к долгу">${nm(second)}</button>» та же сумма сэкономит только ≈${fmt(second.save)}`:''}.`:''}</p>
+  const why=en
+    ?(best.d.overdue
+      ?`This debt is overdue, and late penalties usually cost more than any interest rate. Until it's cleared, this debt grows faster than any other.`
+      :`This is your most expensive debt: <b>${pct(best.rate)}% APR</b>${second?`, vs ${pct(second.rate)}% on the next one`:''}. Every tenge paid here early stops accruing interest at your highest rate.`)
+    :(best.d.overdue
+      ?`По нему есть просрочка, а пени обычно стоят дороже любой ставки. Пока она не закрыта, долг растёт быстрее всех остальных.`
+      :`Это самый дорогой из ваших долгов: <b>${pct(best.rate)}% годовых</b>${second?`, против ${pct(second.rate)}% у следующего`:''}. Каждый тенге, внесённый сюда досрочно, перестаёт приносить банку проценты по самой высокой ставке.`);
+  const saveSentence=best.save!=null&&L>0
+    ?(en
+      ?` Paying ${fmt(L)} early here saves <b>≈${fmt(best.save)}</b> in interest${best.cut?` and closes this debt <b>${dur(best.cut)}</b> sooner`:''}${second&&second.save!=null?`, whereas on «<button type="button" class="debt-link" data-goto="${second.d.id}" title="Go to debt">${nm(second)}</button>» the same amount saves only ≈${fmt(second.save)}`:''}.`
+      :` ${fmt(L)} досрочно сэкономят здесь <b>≈${fmt(best.save)}</b> процентов${best.cut?` и закроют долг на <b>${dur(best.cut)}</b> раньше`:''}${second&&second.save!=null?`, а в «<button type="button" class="debt-link" data-goto="${second.d.id}" title="Перейти к долгу">${nm(second)}</button>» та же сумма сэкономит только ≈${fmt(second.save)}`:''}.`)
+    :'';
+  $('verdict').innerHTML=`<div class="verdict"><span class="eyebrow">${en?'Recommendation for '+fdate(todayISO()):'Рекомендация на '+fdate(todayISO())}</span>
+    <h3>${en?'Direct extra money to':'Свободные деньги направляйте в'} «<button type="button" class="debt-link" data-goto="${best.d.id}" title="${en?'Go to debt':'Перейти к долгу'}">${nm(best)}</button>»</h3>
+    <p>${why}${saveSentence}</p>
     <div class="vfacts">
-      <div><small>Этот долг стоит вам</small><b>${fmt(best.day)} в день</b><small>≈${fmt(best.day*30)} в месяц только процентами</small></div>
-      <div><small>Досрочный платёж сюда — это как вклад</small><b>под ${pct(best.rate)}% годовых</b><small>гарантированно и без риска</small></div>
-      <div><small>По текущему плану закроется</small><b>${freeMonth||'—'}</b><small>${freeMonth?'и освободит '+fmt(n(best.d.min))+' в месяц для следующего долга':'увеличьте доплату'}</small></div>
+      <div><small>${en?'This debt costs you':'Этот долг стоит вам'}</small><b>${fmt(best.day)} ${en?'/ day':'в день'}</b><small>≈${fmt(best.day*30)} ${en?'/ mo in interest alone':'в месяц только процентами'}</small></div>
+      <div><small>${en?'Early payoff here is like a deposit':'Досрочный платёж сюда — это как вклад'}</small><b>${en?'at '+pct(best.rate)+'% APR':'под '+pct(best.rate)+'% годовых'}</b><small>${en?'guaranteed & risk-free':'гарантированно и без риска'}</small></div>
+      <div><small>${en?'Paid off under current plan':'По текущему плану закроется'}</small><b>${freeMonth||'—'}</b><small>${freeMonth?(en?'& frees '+fmt(n(best.d.min))+'/mo for the next debt':'и освободит '+fmt(n(best.d.min))+' в месяц для следующего долга'):(en?'increase extra payment':'увеличьте доплату')}</small></div>
     </div></div>`;
 
   const maxDay=Math.max(...rows.map(r=>r.day))||1;
-  $('costBars').innerHTML=[...rows].sort((a,b)=>b.day-a.day).map(r=>`<div class="hbar clickable${r===best?' t':''}" data-goto="${r.d.id}" role="button" tabindex="0" title="Перейти к долгу: ${nm(r)}"><span class="nm">${nm(r)}</span><span class="tr"><i style="width:${Math.max(2,100*r.day/maxDay)}%"></i></span><span class="v">${fmt(r.day)}</span></div>`).join('')
-    +`<div class="hbar"><span class="nm"><b>Все долги</b></span><span></span><span class="v">${fmt(totalDay)} / день</span></div>`;
-  $('saveTitle').textContent=`Что сэкономят ${fmt(L)}, внесённые досрочно`;
+  $('costBars').innerHTML=[...rows].sort((a,b)=>b.day-a.day).map(r=>`<div class="hbar clickable${r===best?' t':''}" data-goto="${r.d.id}" role="button" tabindex="0" title="${en?'Go to debt: ':'Перейти к долгу: '}${nm(r)}"><span class="nm">${nm(r)}</span><span class="tr"><i style="width:${Math.max(2,100*r.day/maxDay)}%"></i></span><span class="v">${fmt(r.day)}</span></div>`).join('')
+    +`<div class="hbar"><span class="nm"><b>${en?'All debts':'Все долги'}</b></span><span></span><span class="v">${fmt(totalDay)} / ${en?'day':'день'}</span></div>`;
+  $('saveTitle').textContent=en?`Savings from ${fmt(L)} paid early`:`Что сэкономят ${fmt(L)}, внесённые досрочно`;
   const maxSave=Math.max(...rows.map(r=>r.save||0))||1;
-  $('saveBars').innerHTML=L>0?[...rows].sort((a,b)=>(b.save||0)-(a.save||0)).map(r=>`<div class="hbar clickable${r===best?' t':''}" data-goto="${r.d.id}" role="button" tabindex="0" title="Перейти к долгу: ${nm(r)}"><span class="nm">${nm(r)}</span><span class="tr"><i style="width:${Math.max(2,100*(r.save||0)/maxSave)}%"></i></span><span class="v">${r.save!=null?fmt(r.save):'—'}${r.cut?` · −${r.cut} мес.`:''}</span></div>`).join(''):'<p class="note">Введите сумму выше, чтобы сравнить.</p>';
+  $('saveBars').innerHTML=L>0?[...rows].sort((a,b)=>(b.save||0)-(a.save||0)).map(r=>`<div class="hbar clickable${r===best?' t':''}" data-goto="${r.d.id}" role="button" tabindex="0" title="${en?'Go to debt: ':'Перейти к долгу: '}${nm(r)}"><span class="nm">${nm(r)}</span><span class="tr"><i style="width:${Math.max(2,100*(r.save||0)/maxSave)}%"></i></span><span class="v">${r.save!=null?fmt(r.save):'—'}${r.cut?` · −${r.cut} ${en?'mo':'мес.'}`:''}</span></div>`).join(''):`<p class="note">${en?'Enter an amount above to compare.':'Введите сумму выше, чтобы сравнить.'}</p>`;
   card.querySelectorAll('[data-goto]').forEach(el=>{
     el.addEventListener('click',()=>goToDebt(el.dataset.goto));
     if(el.tagName!=='BUTTON') el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goToDebt(el.dataset.goto)}});
@@ -2275,26 +2285,46 @@ function renderAdvice(res){
 
   // insights
   const tips=[];
-  tips.push(`<b>Долги стоят вам ${fmt(totalDay)} в день</b><span>Это ≈${fmt(totalDay*30)} в месяц только процентами, без погашения самого долга. Каждый день досрочного погашения уменьшает эту сумму.</span>`);
+  tips.push(en
+    ?`<b>Your debts cost ${fmt(totalDay)} per day</b><span>That's ≈${fmt(totalDay*30)} per month in interest alone, without reducing the principal. Every day of early payoff cuts this cost.</span>`
+    :`<b>Долги стоят вам ${fmt(totalDay)} в день</b><span>Это ≈${fmt(totalDay*30)} в месяц только процентами, без погашения самого долга. Каждый день досрочного погашения уменьшает эту сумму.</span>`);
   const pd=best.d.contract&&best.d.contract.analysis&&best.d.contract.analysis.paymentDay;
-  tips.push(`<b>Вносите досрочно сразу после планового платежа${pd?` (после ${pd}-го числа)`:''}</b><span>Проценты начисляются по дням на остаток. Чем раньше в месяце уменьшите долг, тем меньше процентов набежит к следующей дате.</span>`);
-  tips.push(`<b>В банке выбирайте «уменьшение срока»</b><span>Платёж останется прежним, но кредит закончится раньше, и переплата будет меньше, чем при уменьшении платежа.</span>`);
+  tips.push(en
+    ?`<b>Pay early right after your scheduled payment${pd?` (after day ${pd})`:''}</b><span>Interest accrues daily on the remaining balance. The earlier in the month you reduce the principal, the less interest builds up by the next due date.</span>`
+    :`<b>Вносите досрочно сразу после планового платежа${pd?` (после ${pd}-го числа)`:''}</b><span>Проценты начисляются по дням на остаток. Чем раньше в месяце уменьшите долг, тем меньше процентов набежит к следующей дате.</span>`);
+  tips.push(en
+    ?`<b>Choose "reduce loan term" at your bank</b><span>Your monthly payment stays the same, but the loan ends sooner and total interest is lower than when reducing the payment.</span>`
+    :`<b>В банке выбирайте «уменьшение срока»</b><span>Платёж останется прежним, но кредит закончится раньше, и переплата будет меньше, чем при уменьшении платежа.</span>`);
   if(list.length>1){
     const a=simulate('avalanche',n(S.extra)),sb=simulate('snowball',n(S.extra));
     if(a.months!=null&&sb.months!=null){
       const diff=sb.interest-a.interest;
       tips.push(diff>500
-        ?`<b>«Лавина» выгоднее «снежного кома» на ${fmt(diff)}</b><span>«Снежный ком» быстрее закрывает первый маленький долг и даёт ощущение победы. Если это помогает не бросить — выбирайте его, но знайте цену.</span>`
-        :`<b>«Лавина» и «снежный ком» почти равны</b><span>Разница меньше 500 ₸. Выбирайте тот, что легче выдержать психологически: быстрые маленькие победы тоже работают.</span>`);
+        ?(en
+          ?`<b>Avalanche beats Snowball by ${fmt(diff)}</b><span>Snowball closes the first small debt faster for a quick win. If that keeps you motivated, pick it — just know the cost.</span>`
+          :`<b>«Лавина» выгоднее «снежного кома» на ${fmt(diff)}</b><span>«Снежный ком» быстрее закрывает первый маленький долг и даёт ощущение победы. Если это помогает не бросить — выбирайте его, но знайте цену.</span>`)
+        :(en
+          ?`<b>Avalanche and Snowball are nearly equal</b><span>The difference is under 500 ₸. Pick whichever feels easier to stick with — quick small wins work too.</span>`
+          :`<b>«Лавина» и «снежный ком» почти равны</b><span>Разница меньше 500 ₸. Выбирайте тот, что легче выдержать психологически: быстрые маленькие победы тоже работают.</span>`));
     }
   }
   const mins=sumMin();
-  if(n(S.reserve)<mins) tips.push(`<b>Не гасите досрочно последними деньгами</b><span>Держите резерв хотя бы на один месяц платежей, ${fmt(mins)}. Одна просрочка с пеней 0,5% в день съест экономию от досрочного погашения.</span>`);
-  if(res.months!=null) tips.push(`<b>Финиш: ${monthLabel(res.months,true)}</b><span>При текущем плане вы закроете все долги через ${dur(res.months)}. После этого ${fmt(mins+n(S.extra))} в месяц останутся у вас.</span>`);
+  if(n(S.reserve)<mins) tips.push(en
+    ?`<b>Don't pay early with your last cash</b><span>Keep a reserve of at least one month of payments (${fmt(mins)}). One late payment with a 0.5%/day penalty wipes out early payoff savings.</span>`
+    :`<b>Не гасите досрочно последними деньгами</b><span>Держите резерв хотя бы на один месяц платежей, ${fmt(mins)}. Одна просрочка с пеней 0,5% в день съест экономию от досрочного погашения.</span>`);
+  if(res.months!=null) tips.push(en
+    ?`<b>Finish line: ${monthLabel(res.months,true)}</b><span>Under your current plan, you'll be debt-free in ${dur(res.months)}. After that, ${fmt(mins+n(S.extra))}/mo stays in your pocket.</span>`
+    :`<b>Финиш: ${monthLabel(res.months,true)}</b><span>При текущем плане вы закроете все долги через ${dur(res.months)}. После этого ${fmt(mins+n(S.extra))} в месяц останутся у вас.</span>`);
   const subY=subsTotal()*12;
-  if(subY>0) tips.push(`<b>Подписки: ${fmt(subY)} в год</b><span>Пересмотрите их: каждая отменённая подписка — это деньги на досрочное погашение под ${pct(best.rate)}% годовых.</span>`);
-  if(zero.length) tips.push(`<b>Рассрочку 0% не гасите досрочно</b><span>${zero.map(z=>'«'+nm(z)+'»').join(', ')}: процентов нет, досрочный платёж ничего не сэкономит. Платите строго по графику, а свободные деньги направляйте в кредиты с процентами.</span>`);
-  tips.push(`<b>Пока гасите — ни одного нового займа</b><span>Даже рассрочка «0%» уменьшает деньги на досрочное погашение и отодвигает финиш.</span>`);
+  if(subY>0) tips.push(en
+    ?`<b>Subscriptions: ${fmt(subY)} / year</b><span>Review them: every canceled subscription is cash for early payoff at ${pct(best.rate)}% APR.</span>`
+    :`<b>Подписки: ${fmt(subY)} в год</b><span>Пересмотрите их: каждая отменённая подписка — это деньги на досрочное погашение под ${pct(best.rate)}% годовых.</span>`);
+  if(zero.length) tips.push(en
+    ?`<b>Don't pay off 0% installments early</b><span>${zero.map(z=>'«'+nm(z)+'»').join(', ')}: zero interest means early payments save nothing. Pay on schedule and direct extra cash to interest-bearing loans.</span>`
+    :`<b>Рассрочку 0% не гасите досрочно</b><span>${zero.map(z=>'«'+nm(z)+'»').join(', ')}: процентов нет, досрочный платёж ничего не сэкономит. Платите строго по графику, а свободные деньги направляйте в кредиты с процентами.</span>`);
+  tips.push(en
+    ?`<b>No new loans while paying off debt</b><span>Even a "0%" installment reduces your extra payoff budget and pushes back your freedom date.</span>`
+    :`<b>Пока гасите — ни одного нового займа</b><span>Даже рассрочка «0%» уменьшает деньги на досрочное погашение и отодвигает финиш.</span>`);
   $('insights').innerHTML=tips.map(t=>`<li>${t}</li>`).join('');
 }
 
